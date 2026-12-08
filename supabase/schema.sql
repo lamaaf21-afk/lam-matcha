@@ -326,7 +326,7 @@ insert into public.products (name, name_en, description, price_halalas, badge, a
 select * from (values
   ('كلاسيك ماتشا', 'Classic Matcha', 'حليب: فانيليا أو جوز هند', 2200, null, 'صويا',
     '[{"name":"نوع الحليب","required":true,"choices":[{"label":"فانيليا","price_halalas":0},{"label":"جوز الهند","price_halalas":0}]}]'::jsonb, true, 1),
-  ('سيجنتشر لام', 'Signature Lam', null, 2200, 'الأفضل مبيعاً', 'صويا', '[]'::jsonb, true, 2),
+  ('سيجنتشر لام', 'Signature Lam', 'ماتشا اللوتس', 2200, 'الأفضل مبيعاً', 'صويا', '[]'::jsonb, true, 2),
   ('ماتشا قرفة', 'Cinnamon Matcha', null, 2200, null, 'صويا، قرفة', '[]'::jsonb, true, 3)
 ) as v(name, name_en, description, price_halalas, badge, allergens, options, is_drink, sort)
 where not exists (select 1 from public.products);

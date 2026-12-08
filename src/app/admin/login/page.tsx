@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LoginForm } from "./LoginForm";
 
-export const metadata: Metadata = { title: "دخول المشرف", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "دخول المشرف", robots: { index: false, follow: false }, manifest: "/admin.webmanifest", appleWebApp: { capable: true, title: "لام ماتشا", statusBarStyle: "default" }, icons: { apple: "/brand/app-192.png" } };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ setup?: string; denied?: string }> }) {
   const sp = await searchParams;

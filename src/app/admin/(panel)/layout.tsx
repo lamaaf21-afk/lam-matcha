@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { logoutAction } from "../actions";
 
-export const metadata: Metadata = { title: "لوحة التحكم", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "لوحة التحكم", robots: { index: false, follow: false }, manifest: "/admin.webmanifest", appleWebApp: { capable: true, title: "لام ماتشا", statusBarStyle: "default" }, icons: { apple: "/brand/app-192.png" } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

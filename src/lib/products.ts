@@ -24,7 +24,7 @@ const MILK: OptionGroup[] = [
 
 export const DEMO_PRODUCTS: Product[] = [
   { id: "00000000-0000-4000-8000-000000000001", name: "كلاسيك ماتشا", name_en: "Classic Matcha", description: "حليب: فانيليا أو جوز هند", price_halalas: 2200, image_url: null, badge: null, allergens: "صويا", options: MILK, is_drink: true, active: true, sort: 1 },
-  { id: "00000000-0000-4000-8000-000000000002", name: "سيجنتشر لام", name_en: "Signature Lam", description: null, price_halalas: 2200, image_url: null, badge: "الأفضل مبيعاً", allergens: "صويا", options: [], is_drink: true, active: true, sort: 2 },
+  { id: "00000000-0000-4000-8000-000000000002", name: "سيجنتشر لام", name_en: "Signature Lam", description: "ماتشا اللوتس", price_halalas: 2200, image_url: null, badge: "الأفضل مبيعاً", allergens: "صويا", options: [], is_drink: true, active: true, sort: 2 },
   { id: "00000000-0000-4000-8000-000000000003", name: "ماتشا قرفة", name_en: "Cinnamon Matcha", description: null, price_halalas: 2200, image_url: null, badge: null, allergens: "صويا، قرفة", options: [], is_drink: true, active: true, sort: 3 },
 ];
 
