@@ -26,6 +26,7 @@ export function SettingsForm({ settings: s, stampPreviews, pickup, zone }: { set
           <Field label="النص وقت الإغلاق" name="closedLabel" value={s.closedLabel} />
         </div>
         <p className="hint">الفتح والإغلاق نفسه بزر واحد في الصفحة الرئيسية للوحة التحكم.</p>
+        <Field label="رسالة صفحة الصيانة 🛠️" name="maintenanceText" value={s.maintenanceText} hint="تطلع للزبائن لما تقفلين الموقع للصيانة (الزر في الصفحة الرئيسية للوحة التحكم)" />
       </section>
 
       <section className="panel promo-admin">

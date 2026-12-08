@@ -6,7 +6,8 @@ import { getActiveProducts } from "@/lib/products";
 import { getPublishedReviews } from "@/lib/reviews";
 import { activePromoPercent, getSettings, stampImageFor } from "@/lib/settings";
 
-export const revalidate = 60;
+// ديناميكي عشان وضع الصيانة يعرف إذا اللي يتصفح هي صاحبة المتجر
+export const dynamic = "force-dynamic";
 
 function safeUrl(u: string) {
   return /^https:\/\//.test(u) ? u : "";

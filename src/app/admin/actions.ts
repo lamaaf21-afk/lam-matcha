@@ -154,7 +154,7 @@ export async function saveSettingsAction(_: ActionState, fd: FormData): Promise<
     "announcement", "heroEyebrow", "heroTitle", "heroSubtitle", "heroCta", "slogan", "menuTitle",
     "storyTitle", "storyText", "loyaltyTitle", "loyaltyText", "instagram", "tiktok", "whatsapp",
     "colorPrimary", "colorBackground", "colorAccent", "openLabel", "closedLabel",
-    "promoPercent", "promoTitle", "promoText", "promoEndsAt", "prepTime", "prepNote",
+    "promoPercent", "promoTitle", "promoText", "promoEndsAt", "prepTime", "prepNote", "maintenanceText",
   ] as const;
   for (const k of textKeys) {
     const v = fd.get(k);
@@ -227,6 +227,15 @@ export async function toggleStoreAction(fd: FormData) {
   const { supabase } = await requireAdmin();
   const { data: current } = await supabase.from("site_settings").select("data").eq("id", 1).single();
   const next = { ...mergeSettings(current?.data), storeOpen: fd.get("open") === "1" };
+  await supabase.from("site_settings").update({ data: next, updated_at: new Date().toISOString() }).eq("id", 1);
+  revalidatePath("/", "layout");
+}
+
+// ---------------- وضع الصيانة ----------------
+export async function toggleMaintenanceAction(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  const { data: current } = await supabase.from("site_settings").select("data").eq("id", 1).single();
+  const next = { ...mergeSettings(current?.data), maintenanceMode: fd.get("on") === "1" };
   await supabase.from("site_settings").update({ data: next, updated_at: new Date().toISOString() }).eq("id", 1);
   revalidatePath("/", "layout");
 }

@@ -22,6 +22,7 @@ export async function POST(req: Request) {
 
   const settings = await getSettings();
   const promo = activePromoPercent(settings);
+  if (settings.maintenanceMode) return jsonError("الموقع تحت الصيانة، نرجع قريب 💚", 503);
   if (!settings.storeOpen) return jsonError("المتجر مغلق حالياً، ما نستقبل طلبات الحين.", 423);
 
   let body: unknown;

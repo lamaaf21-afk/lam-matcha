@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/admin";
 import { formatDate } from "@/lib/format";
 import { CONFIRMED_STATUSES, STATUS_LABELS, type Order } from "@/lib/orders";
 import { getSettings } from "@/lib/settings";
-import { markNotificationsReadAction, toggleStoreAction } from "../actions";
+import { markNotificationsReadAction, toggleMaintenanceAction, toggleStoreAction } from "../actions";
 import { TestNotifyButton } from "@/components/admin/TestNotifyButton";
 
 const ICONS: Record<string, string> = { new_order: "🧾", free_cup_order: "🎁", free_cup_earned: "🎉", stamp_added: "💚", new_review: "⭐" };
@@ -38,6 +38,14 @@ export default async function Dashboard() {
       </div>
 
       <StoreToggle open={settings.storeOpen} openLabel={settings.openLabel} closedLabel={settings.closedLabel} />
+      <form action={toggleMaintenanceAction} className={`store-toggle ${settings.maintenanceMode ? "is-closed" : ""}`} style={{ marginTop: 12 }}>
+        <input type="hidden" name="on" value={settings.maintenanceMode ? "0" : "1"} />
+        <div>
+          <div className="hint" style={{ color: "inherit", opacity: 0.8 }}>وضع الصيانة 🛠️</div>
+          <b style={{ fontSize: 18 }}>{settings.maintenanceMode ? "شغّال — الزبائن يشوفون صفحة الصيانة، وانتِ بس تشوفين الموقع" : "مطفّي — الموقع ظاهر للكل"}</b>
+        </div>
+        <button className={settings.maintenanceMode ? "btn btn-green" : "btn btn-light"}>{settings.maintenanceMode ? "افتح الموقع للناس" : "قفّل الموقع للصيانة"}</button>
+      </form>
 
       <div className="stats">
         <div className="stat"><span>طلبات اليوم</span><b>{today.length}</b></div>

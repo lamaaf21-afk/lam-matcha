@@ -6,6 +6,9 @@ import { createServiceClient } from "@/lib/supabase/server";
 export type SiteSettings = {
   /** حالة استقبال الطلبات — تتحكم فيها صاحبة المتجر من لوحة التحكم */
   storeOpen: boolean;
+  /** وضع الصيانة: الموقع مقفول للزبائن وصاحبة المتجر بس تشوفه */
+  maintenanceMode: boolean;
+  maintenanceText: string;
   /** الخصم: مخفي ومعطّل لين تفعّله صاحبة المتجر */
   promoActive: boolean;
   /** رسوم بوابة الدفع (للموازنة فقط) */
@@ -61,6 +64,8 @@ export type SiteSettings = {
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   storeOpen: false,
+  maintenanceMode: false,
+  maintenanceText: "المتجر تحت الصيانة، راجعين لكم قريب 💚",
   promoActive: false,
   feePercent: "2.5",
   feeFixed: "1",

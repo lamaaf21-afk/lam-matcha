@@ -540,3 +540,12 @@ button { font-family: inherit; }
 }
 .active-order-bar .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--matcha-soft); flex: none; animation: pulse 1.4s ease-in-out infinite; }
 .active-order-bar .go { margin-inline-start: auto; font-weight: 800; color: var(--matcha-soft); white-space: nowrap; }
+
+/* صفحة الصيانة */
+.maintenance {
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; padding: 32px 20px; text-align: center; background: var(--pink);
+}
+.maintenance-logo { height: 150px; width: auto; }
+.maintenance h1 { font-size: clamp(28px, 6vw, 48px); margin: 0; max-width: 18ch; }
+.maintenance-mascot { width: min(220px, 55vw); animation: bob 3.2s ease-in-out infinite; }
