@@ -12,3 +12,21 @@ export function insideZone(p: { lat?: number; lng?: number }, z: { lat: number; 
   if (typeof p.lat !== "number" || typeof p.lng !== "number") return false;
   return distanceKm(p as { lat: number; lng: number }, z) <= z.radiusKm;
 }
+
+/** رسوم التوصيل حسب أي دائرة يطيح فيها الدبوس (الأقرب أولاً) */
+export function deliveryFeeFor(
+  p: { lat?: number; lng?: number },
+  z: { lat: number; lng: number; tiers: { radiusKm: number; fee: number }[] },
+) {
+  const fallback = z.tiers[0]?.fee ?? 0;
+  if (typeof p.lat !== "number" || typeof p.lng !== "number") return fallback;
+  const d = distanceKm(p as { lat: number; lng: number }, z);
+  for (const t of z.tiers) if (d <= t.radiusKm) return t.fee;
+  return z.tiers[z.tiers.length - 1]?.fee ?? fallback;
+}
+
+/** أقل وأعلى رسوم توصيل */
+export function feeRange(z: { tiers: { fee: number }[] }) {
+  const fees = z.tiers.map((t) => t.fee);
+  return { min: Math.min(...fees), max: Math.max(...fees) };
+}

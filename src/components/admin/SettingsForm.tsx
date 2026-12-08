@@ -53,14 +53,17 @@ export function SettingsForm({ settings: s, stampPreviews, pickup }: { settings:
             <input type="checkbox" name="deliveryEnabled" defaultChecked={s.deliveryEnabled} /> 🛵 توصيل
           </label>
         </div>
-        <div className="field" style={{ maxWidth: 220 }}>
-          <label htmlFor="deliveryFee">رسوم التوصيل (ريال)</label>
-          <input id="deliveryFee" name="deliveryFee" type="number" min={0} max={200} step="0.5" defaultValue={s.deliveryFee} dir="ltr" />
-        </div>
-        <h3 style={{ margin: "16px 0 4px" }}>نطاق التوصيل</h3>
-        <p className="hint" style={{ marginTop: 0 }}>العميل يشوف الدائرة الخضراء في صفحة الدفع، وما يقدر يطلب توصيل لمكان براها. لا تنسين تضغطين حفظ.</p>
+        <h3 style={{ margin: "16px 0 4px" }}>نطاق التوصيل ورسومه</h3>
+        <p className="hint" style={{ marginTop: 0 }}>العميل يشوف الدوائر في صفحة الدفع، والرسوم تنحسب لحالها من مكان الدبوس. لا تنسين تضغطين حفظ.</p>
         <Field label="اسم المنطقة (يظهر للعميل)" name="deliveryAreaName" value={s.deliveryAreaName} />
-        <ZoneEditor center={s.deliveryCenter} radiusKm={s.deliveryRadiusKm} />
+        <ZoneEditor
+          center={s.deliveryCenter}
+          tiers={[
+            { radiusKm: s.deliveryNearRadiusKm, fee: s.deliveryNearFee },
+            { radiusKm: s.deliveryMidRadiusKm, fee: s.deliveryFee },
+            { radiusKm: s.deliveryRadiusKm, fee: s.deliveryFarFee },
+          ]}
+        />
         <h3 style={{ margin: "16px 0 4px" }}>موقع البيت للاستلام 🔒</h3>
         <p className="hint" style={{ marginTop: 0 }}>ما يظهر لأحد في الموقع. يظهر بس للعميل اللي دفع واختار استلام، في صفحة طلبه.</p>
         {!pickup.ready && <div className="alert" style={{ marginBottom: 12 }}>شغّلي ملف SQL التوصيل (004) في Supabase أول عشان ينحفظ الموقع.</div>}

@@ -498,3 +498,13 @@ button { font-family: inherit; }
 .map-wrap .leaflet-container { font-family: inherit; }
 .zone-editor { display: grid; gap: 10px; margin-top: 8px; }
 .zone-editor input[type="range"] { accent-color: var(--matcha); width: 100%; }
+
+.zone-tier {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #e5e0d5);
+  border-inline-start-width: 5px;
+  border-radius: 12px;
+  background: #fff;
+}

@@ -9,8 +9,8 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { orderRequestSchema } from "@/lib/validation";
 import { parseGroups, resolveSelection, selectionKey } from "@/lib/options";
 import { SITE_URL } from "@/lib/env";
-import { activePromoPercent, deliveryFeeHalalas, deliveryZone, getSettings } from "@/lib/settings";
-import { insideZone } from "@/lib/geo";
+import { activePromoPercent, deliveryZone, getSettings } from "@/lib/settings";
+import { deliveryFeeFor, insideZone } from "@/lib/geo";
 import { applyPromo } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -36,12 +36,12 @@ export async function POST(req: Request) {
   if (fulfillment === "pickup" && !settings.pickupEnabled) return jsonError("الاستلام غير متاح حالياً، اختر توصيل.");
   if (fulfillment === "delivery" && !settings.deliveryEnabled) return jsonError("التوصيل غير متاح حالياً، اختر استلام.");
   if (fulfillment === "delivery" && !address) return jsonError("اكتب عنوان التوصيل");
+  const zone = deliveryZone(settings);
   if (fulfillment === "delivery" && address) {
-    const zone = deliveryZone(settings);
     if (typeof address.lat !== "number" || typeof address.lng !== "number") return jsonError("حدد مكان الدبوس على الخريطة");
     if (!insideZone(address, zone)) return jsonError(`التوصيل داخل ${zone.name} بس. تقدر تختار استلام من المنزل.`);
   }
-  const deliveryFee = fulfillment === "delivery" ? deliveryFeeHalalas(settings) : 0;
+  const deliveryFee = fulfillment === "delivery" && address ? deliveryFeeFor(address, zone) : 0;
   const cleanAddress = fulfillment === "delivery" && address
     ? Object.fromEntries(Object.entries(address).filter(([, v]) => v !== "" && v !== undefined))
     : null;

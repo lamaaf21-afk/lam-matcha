@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "./CartContext";
 import { MapPicker } from "./MapPicker";
-import { insideZone } from "@/lib/geo";
+import { deliveryFeeFor, feeRange, insideZone } from "@/lib/geo";
 import { Price } from "./Price";
 
 import { resolveSelection, type OptionGroup } from "@/lib/options";
@@ -51,7 +51,6 @@ export function CheckoutForm({
   promo,
   pickupEnabled,
   deliveryEnabled,
-  deliveryFee,
   zone,
 }: {
   catalog: CatalogItem[];
@@ -63,8 +62,7 @@ export function CheckoutForm({
   promo: number;
   pickupEnabled: boolean;
   deliveryEnabled: boolean;
-  deliveryFee: number;
-  zone: { name: string; lat: number; lng: number; radiusKm: number };
+  zone: { name: string; lat: number; lng: number; radiusKm: number; tiers: { radiusKm: number; fee: number }[] };
 }) {
   const router = useRouter();
   const { lines, setQty } = useCart();
@@ -95,9 +93,10 @@ export function CheckoutForm({
   const subtotal = priced.reduce((s, l) => s + l.price * l.qty, 0);
   const freeLine = useFree ? drinks.find((d) => d.key === freeId) ?? drinks[0] : undefined;
   const discount = freeLine ? freeLine.price : 0;
-  const fee = mode === "delivery" ? deliveryFee : 0;
   const pinned = typeof addr.lat === "number";
+  const fee = mode === "delivery" ? deliveryFeeFor(addr, zone) : 0;
   const outsideZone = pinned && !insideZone(addr, zone);
+  const fees = feeRange(zone);
   const total = subtotal - discount + fee;
 
   // نتذكر آخر عنوان توصيل في جوال العميل نفسه
@@ -235,7 +234,7 @@ export function CheckoutForm({
                   <button type="button" className={`fulfill-opt${mode === "delivery" ? " is-on" : ""}`} aria-pressed={mode === "delivery"} onClick={() => setMode("delivery")}>
                     <span className="ic" aria-hidden>🛵</span>
                     <b>توصيل</b>
-                    <small>داخل {zone.name} بس<br />رسوم <Price halalas={deliveryFee} /></small>
+                    <small>داخل {zone.name} بس<br />رسوم {fees.max > fees.min ? "من " : ""}<Price halalas={fees.min} /></small>
                   </button>
                 )}
               </div>
@@ -243,6 +242,9 @@ export function CheckoutForm({
               {mode === "delivery" && (
                 <div className="fulfill-address">
                   <MapPicker value={addr} onChange={(p) => setAddr((a) => ({ ...a, ...p }))} zone={zone} outside={outsideZone} />
+                  {pinned && !outsideZone && fees.max > fees.min && (
+                    <div className="alert ok" style={{ marginBottom: 8 }}>رسوم التوصيل لمكانك: <Price halalas={fee} /></div>
+                  )}
                   <div className="field">
                     <label htmlFor="district">الحي *</label>
                     <input id="district" required minLength={2} maxLength={60} value={addr.district} onChange={(e) => setField("district", e.target.value)} placeholder="مثال: حي الخالدية" />

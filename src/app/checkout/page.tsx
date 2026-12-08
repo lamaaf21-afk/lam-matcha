@@ -3,7 +3,7 @@ import { CheckoutForm } from "@/components/CheckoutForm";
 import { Shell } from "@/components/Shell";
 import { isPaymentConfigured, isSupabaseConfigured, MOYASAR_PUBLISHABLE_KEY } from "@/lib/env";
 import { getActiveProducts } from "@/lib/products";
-import { activePromoPercent, deliveryFeeHalalas, deliveryZone, getSettings } from "@/lib/settings";
+import { activePromoPercent, deliveryZone, getSettings } from "@/lib/settings";
 import { applyPromo } from "@/lib/format";
 
 export const metadata: Metadata = { title: "إتمام الطلب", robots: { index: false } };
@@ -27,7 +27,6 @@ export default async function CheckoutPage() {
           closedLabel={settings.closedLabel}
           pickupEnabled={settings.pickupEnabled}
           deliveryEnabled={settings.deliveryEnabled}
-          deliveryFee={deliveryFeeHalalas(settings)}
           zone={deliveryZone(settings)}
         />
       </main>

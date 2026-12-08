@@ -4,6 +4,9 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
 
+/** ألوان دوائر الرسوم: قريب، وسط، بعيد */
+export const TIER_COLORS = ["#6f9a2f", "#d9b304", "#d96a04"];
+
 /** خريطة يحرّكها العميل والدبوس ثابت في النص — مكان الدبوس هو موقع التوصيل */
 export function MapPicker({
   value,
@@ -13,7 +16,7 @@ export function MapPicker({
 }: {
   value: { lat?: number; lng?: number };
   onChange: (pos: { lat: number; lng: number }) => void;
-  zone: { name: string; lat: number; lng: number; radiusKm: number };
+  zone: { name: string; lat: number; lng: number; radiusKm: number; tiers: { radiusKm: number; fee: number }[] };
   outside: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -30,7 +33,11 @@ export function MapPicker({
       const start: [number, number] = typeof value.lat === "number" && typeof value.lng === "number" ? [value.lat, value.lng] : [zone.lat, zone.lng];
       const m = L.map(box.current, { zoomControl: true, attributionControl: true }).setView(start, typeof value.lat === "number" ? 16 : 12);
       // حدود منطقة التوصيل
-      L.circle([zone.lat, zone.lng], { radius: zone.radiusKm * 1000, color: "#6f9a2f", weight: 2, fillOpacity: 0.06, interactive: false }).addTo(m);
+      // من الأكبر للأصغر عشان الصغيرة تكون فوق
+      [...zone.tiers].reverse().forEach((t, i, arr) => {
+        const color = TIER_COLORS[arr.length - 1 - i] ?? "#6f9a2f";
+        L.circle([zone.lat, zone.lng], { radius: t.radiusKm * 1000, color, weight: 2, fillOpacity: 0.06, interactive: false }).addTo(m);
+      });
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
@@ -81,7 +88,7 @@ export function MapPicker({
         </button>
       </div>
       {locErr && <p className="hint" style={{ margin: 0, color: "#8a1c1c" }}>ما قدرنا نحدد موقعك. حرّك الخريطة بنفسك أو الصق رابط الموقع تحت.</p>}
-      {picked && outside && <div className="alert" role="alert">هذا المكان برا نطاق التوصيل. التوصيل داخل {zone.name} بس (الدائرة الخضراء)، وتقدر تختار استلام من المنزل.</div>}
+      {picked && outside && <div className="alert" role="alert">هذا المكان برا نطاق التوصيل. التوصيل داخل {zone.name} بس (داخل الدوائر)، وتقدر تختار استلام من المنزل.</div>}
       {picked && !outside && <p className="hint" style={{ margin: 0, color: "var(--matcha)", fontWeight: 700 }}>✓ تم تحديد مكان التوصيل</p>}
     </div>
   );

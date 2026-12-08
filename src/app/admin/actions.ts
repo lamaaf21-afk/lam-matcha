@@ -146,17 +146,24 @@ export async function saveSettingsAction(_: ActionState, fd: FormData): Promise<
     next.pickupEnabled = fd.get("pickupEnabled") === "on";
     next.deliveryEnabled = fd.get("deliveryEnabled") === "on";
     if (!next.pickupEnabled && !next.deliveryEnabled) return { error: "لازم تخلين طريقة وحدة على الأقل: استلام أو توصيل" };
-    const fee = Number(fd.get("deliveryFee"));
-    if (!(Number.isFinite(fee) && fee >= 0 && fee <= 200)) return { error: "رسوم التوصيل لازم تكون رقم من 0 إلى 200" };
-    next.deliveryFee = String(fee);
+    for (const k of ["deliveryNearFee", "deliveryFee", "deliveryFarFee"] as const) {
+      const fee = Number(fd.get(k));
+      if (!(fd.get(k) !== "" && Number.isFinite(fee) && fee >= 0 && fee <= 200)) return { error: "رسوم التوصيل لازم تكون رقم من 0 إلى 200" };
+      next[k] = String(fee);
+    }
     const area = String(fd.get("deliveryAreaName") ?? "").trim().slice(0, 40);
     if (area) next.deliveryAreaName = area;
     const center = String(fd.get("deliveryCenter") ?? "").replace(/\s/g, "");
     const m = center.match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
     if (!m || +m[1] < 16 || +m[1] > 33 || +m[2] < 34 || +m[2] > 56) return { error: "مركز النطاق لازم يكون بالشكل: 26.0844,43.9935" };
     next.deliveryCenter = `${m[1]},${m[2]}`;
+    const near = Number(fd.get("deliveryNearRadiusKm"));
+    const mid = Number(fd.get("deliveryMidRadiusKm"));
     const radius = Number(fd.get("deliveryRadiusKm"));
     if (!(radius >= 1 && radius <= 40)) return { error: "حجم النطاق لازم يكون من 1 إلى 40 كم" };
+    if (!(near >= 0.5 && near <= mid && mid <= radius)) return { error: "الدوائر لازم تكبر من القريبة للبعيدة" };
+    next.deliveryNearRadiusKm = String(near);
+    next.deliveryMidRadiusKm = String(mid);
     next.deliveryRadiusKm = String(radius);
     const mapUrl = String(fd.get("pickupMapUrl") ?? "").trim().slice(0, 500);
     const note = String(fd.get("pickupNote") ?? "").trim().slice(0, 300);
