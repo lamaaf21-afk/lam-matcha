@@ -7,9 +7,10 @@ import { addressMapUrl, addressText, STATUS_LABELS, type Order } from "@/lib/ord
 import { uuidSchema } from "@/lib/validation";
 import { updateOrderStatusAction } from "../../../actions";
 
-const METHOD: Record<string, string> = { applepay: "Apple Pay", creditcard: "بطاقة", free_cup: "كوب مجاني (ختم الولاء)" };
+const METHOD: Record<string, string> = { applepay: "Apple Pay", creditcard: "بطاقة", free_cup: "كوب مجاني (ختم الولاء)", test: "🧪 طلب تجريبي (بدون دفع)" };
 
-export default async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
+export default async function OrderDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; err?: string }> }) {
+  const sp = await searchParams;
   const { supabase } = await requireAdmin();
   const { id } = await params;
   if (!uuidSchema.safeParse(id).success) notFound();
@@ -28,7 +29,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           {o.status !== "pending_payment" && (
             <form action={updateOrderStatusAction} style={{ display: "flex", gap: 8 }}>
               <input type="hidden" name="id" value={o.id} />
-              <select name="status" defaultValue={o.status} className="input" style={{ width: "auto", padding: "8px 12px" }}>
+              <select key={o.status} name="status" defaultValue={o.status} className="input" style={{ width: "auto", padding: "8px 12px" }}>
                 {["paid", "free_confirmed", "preparing", ...(o.fulfillment === "delivery" ? ["out_for_delivery"] : []), "completed", "cancelled"].map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
               </select>
               <button className="btn btn-light btn-sm">تحديث الحالة</button>
@@ -40,6 +41,8 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
 
       {o.is_free_cup && <div className="alert ok no-print" style={{ marginBottom: 16 }}>🎁 هذا طلب كوب مجاني — العميل استخدم ٦ أختام.</div>}
       {o.arrived_at && <div className="alert ok no-print" style={{ marginBottom: 16 }}>🚗 العميل وصل الساعة {formatDate(o.arrived_at)}</div>}
+      {sp.saved && <div className="alert ok no-print" style={{ marginBottom: 16 }}>✓ تم تحديث الحالة إلى «{STATUS_LABELS[o.status]}». صفحة العميل تتحدث خلال ثواني.</div>}
+      {sp.err && <div className="alert no-print" style={{ marginBottom: 16 }}>ما تحدثت الحالة. حدثي الصفحة وجربي مرة ثانية، وإذا تكرر قولي لي.</div>}
       {o.status === "pending_payment" && <div className="alert no-print" style={{ marginBottom: 16 }}>هذا الطلب ما انْدفع — لا تجهّزه.</div>}
 
       <article className="invoice panel">

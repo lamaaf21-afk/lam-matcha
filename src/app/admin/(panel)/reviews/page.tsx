@@ -40,7 +40,7 @@ export default async function ReviewsAdmin({ searchParams }: { searchParams: Pro
         {(data ?? []).map((r) => (
           <article key={r.id} className="review-card">
             <div className="rv-stars">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</div>
-            {r.comment ? <p>«{r.comment}»</p> : <p className="hint">بدون تعليق</p>}
+            {r.comment ? <p>{r.comment}</p> : <p className="hint">بدون تعليق</p>}
             <footer>
               <span><b>{r.customer_name}</b> · يظهر للناس كـ «{r.show_name ? r.customer_name.split(" ")[0] : "زائر"}»</span>
             </footer>

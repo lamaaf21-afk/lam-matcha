@@ -259,8 +259,17 @@ export async function updateOrderStatusAction(fd: FormData) {
   const id = z.string().uuid().safeParse(fd.get("id"));
   const status = z.enum(STATUSES).safeParse(fd.get("status"));
   if (!id.success || !status.success) return;
-  await supabase.from("orders").update({ status: status.data }).eq("id", id.data).neq("status", "pending_payment");
+  const { data, error } = await supabase
+    .from("orders")
+    .update({ status: status.data })
+    .eq("id", id.data)
+    .neq("status", "pending_payment")
+    .select("id");
+  if (error) console.error("updateOrderStatus", error.message);
+  const ok = !error && (data?.length ?? 0) > 0;
   revalidatePath("/admin", "layout");
+  revalidatePath(`/order/${id.data}`);
+  redirect(`/admin/orders/${id.data}?${ok ? "saved=1" : "err=1"}`);
 }
 
 export async function markNotificationsReadAction() {

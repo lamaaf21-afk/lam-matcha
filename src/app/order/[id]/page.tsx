@@ -70,7 +70,7 @@ export default async function OrderPage({
               </p>
               <div className="fulfill-badge">{isDelivery ? "🛵 طلب توصيل" : "🏠 طلب استلام من المنزل"}</div>
               <OrderProgress status={order.status} prepTime={settings.prepTime} prepNote={settings.prepNote} delivery={isDelivery} />
-              {order.status !== "completed" && <AutoRefresh seconds={20} />}
+              {order.status !== "completed" && <AutoRefresh seconds={10} />}
               {isDelivery ? (
                 order.address && (
                   <section className="panel pickup-card">

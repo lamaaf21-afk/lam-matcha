@@ -123,7 +123,7 @@ export default async function Home() {
                 {reviews.map((r) => (
                   <article key={r.id} className="review-card">
                     <div className="rv-stars" aria-label={`${r.rating} من 5`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</div>
-                    {r.comment && <p>«{r.comment}»</p>}
+                    {r.comment && <p>{r.comment}</p>}
                     <footer><b>{r.name}</b></footer>
                   </article>
                 ))}
