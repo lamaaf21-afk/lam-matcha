@@ -10,6 +10,7 @@ import { rateLimit } from "@/lib/ratelimit";
 import { DEFAULT_SETTINGS, mergeSettings, type SiteSettings } from "@/lib/settings";
 import { createSessionClient } from "@/lib/supabase/server";
 import { optionGroupsSchema } from "@/lib/options";
+import { sendTelegramTest } from "@/lib/notify";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
@@ -183,6 +184,14 @@ export async function toggleStoreAction(fd: FormData) {
   const next = { ...mergeSettings(current?.data), storeOpen: fd.get("open") === "1" };
   await supabase.from("site_settings").update({ data: next, updated_at: new Date().toISOString() }).eq("id", 1);
   revalidatePath("/", "layout");
+}
+
+// ---------------- تجربة الإشعارات ----------------
+export async function testNotifyAction(_: ActionState, _fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  if (!(await rateLimit("notify-test", 5, 300))) return { error: "جربتِ كثير، انتظري ٥ دقايق." };
+  const r = await sendTelegramTest();
+  return r.ok ? { ok: "انرسلت! شيكي قروب تيليجرام." } : { error: r.error };
 }
 
 // ---------------- رسوم البوابة (للموازنة) ----------------

@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/format";
 import { CONFIRMED_STATUSES, STATUS_LABELS, type Order } from "@/lib/orders";
 import { getSettings } from "@/lib/settings";
 import { markNotificationsReadAction, toggleStoreAction } from "../actions";
+import { TestNotifyButton } from "@/components/admin/TestNotifyButton";
 
 const ICONS: Record<string, string> = { new_order: "🧾", free_cup_order: "🎁", free_cup_earned: "🎉", stamp_added: "💚", new_review: "⭐" };
 
@@ -55,6 +56,7 @@ export default async function Dashboard() {
             <h2 className="display" style={{ fontSize: 24, margin: 0 }}>التنبيهات</h2>
             <form action={markNotificationsReadAction}><button className="btn btn-light btn-sm">تعليم الكل كمقروء</button></form>
           </div>
+          <div style={{ marginBottom: 12 }}><TestNotifyButton /></div>
           {(notifications ?? []).length === 0 && <p className="hint">ما فيه تنبيهات بعد.</p>}
           <ul className="notif-list">
             {(notifications ?? []).map((n) => (

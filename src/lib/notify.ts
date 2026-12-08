@@ -41,3 +41,26 @@ export function orderLines(items: unknown, notes?: string | null): string {
   if (notes) lines.push(`ملاحظة: ${notes}`);
   return lines.join("\n");
 }
+
+/** رسالة تجربة لتيليجرام من لوحة التحكم، وترجع السبب إذا فشلت */
+export async function sendTelegramTest(): Promise<{ ok: boolean; error?: string }> {
+  const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } = process.env;
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return { ok: false, error: "مفاتيح تيليجرام مو موجودة في Vercel، أو ما سويتي Redeploy بعد إضافتها." };
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: "✅ تجربة إشعارات لام ماتشا\nإذا وصلتك هذي الرسالة، طلبات الموقع بتوصل هنا." }),
+    });
+    if (res.ok) return { ok: true };
+    const body = (await res.json().catch(() => null)) as { description?: string } | null;
+    const d = body?.description ?? "";
+    if (res.status === 401) return { ok: false, error: "التوكن غلط. انسخيه من BotFather مرة ثانية." };
+    if (/chat not found/i.test(d)) return { ok: false, error: "رقم القروب غلط، أو البوت مو مضاف للقروب." };
+    if (/kicked|not a member|forbidden/i.test(d)) return { ok: false, error: "البوت مو عضو في القروب. أضيفيه وجربي مرة ثانية." };
+    if (/upgraded to a supergroup/i.test(d)) return { ok: false, error: "القروب تغيّر رقمه. افتحيه في web.telegram.org/a وانسخي الرقم الجديد." };
+    return { ok: false, error: `تيليجرام رفض: ${d || res.status}` };
+  } catch {
+    return { ok: false, error: "ما قدرنا نوصل لتيليجرام، جربي بعد شوي." };
+  }
+}
