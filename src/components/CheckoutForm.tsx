@@ -273,7 +273,7 @@ export function CheckoutForm({
 
             <div className="field">
               <label htmlFor="notes">ملاحظات (اختياري)</label>
-              <textarea id="notes" name="notes" maxLength={300} placeholder="مثلاً: ثلج خفيف، بدون سكر…" />
+              <textarea id="notes" name="notes" maxLength={300} placeholder="مثلاً: ثلج خفيف، بدون سيروب…" />
             </div>
 
             {stamps >= 6 && drinks.length > 0 && (
