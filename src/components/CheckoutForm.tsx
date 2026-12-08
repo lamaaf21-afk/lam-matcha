@@ -244,10 +244,6 @@ export function CheckoutForm({
                 <div className="fulfill-address">
                   <MapPicker value={addr} onChange={(p) => setAddr((a) => ({ ...a, ...p }))} zone={zone} outside={outsideZone} />
                   <div className="field">
-                    <label htmlFor="mapLink">رابط الموقع من قوقل ماب أو واتساب (اختياري)</label>
-                    <input id="mapLink" maxLength={300} dir="ltr" inputMode="url" value={addr.mapLink} onChange={(e) => setField("mapLink", e.target.value.trim())} placeholder="https://maps.app.goo.gl/..." />
-                  </div>
-                  <div className="field">
                     <label htmlFor="district">الحي *</label>
                     <input id="district" required minLength={2} maxLength={60} value={addr.district} onChange={(e) => setField("district", e.target.value)} placeholder="مثال: حي الخالدية" />
                   </div>
