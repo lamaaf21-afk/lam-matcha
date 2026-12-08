@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const db = createServiceClient();
   const { data: orderNumber, error } = await db.rpc("mark_order_arrived", { p_order: orderId.data, p_card: card.id });
   if (error) return jsonError("صار خطأ، حاول مرة ثانية", 500);
-  if (orderNumber === null) return jsonError("بلّغناهم بوصولك مسبقاً 💚", 409);
+  if (orderNumber === null) return jsonError("بلّغناهم بوصولك مسبقاً 💚 استلم طلبك من الباب", 409);
 
   const { data: order } = await db.from("orders").select("customer_name,phone,items,notes").eq("id", orderId.data).single();
   if (order) {

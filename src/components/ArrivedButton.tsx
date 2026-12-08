@@ -30,7 +30,7 @@ export function ArrivedButton({ orderId, alreadyArrived }: { orderId: string; al
   return (
     <section className="panel arrived-card">
       {done ? (
-        <div className="alert ok">بلّغناهم إنك وصلت 💚 بيطلعون لك طلبك</div>
+        <div className="alert ok">بلّغناهم إنك وصلت 💚 استلم طلبك من الباب</div>
       ) : (
         <>
           <p style={{ margin: 0, fontWeight: 700 }}>وصلت للموقع؟ اضغط الزر عشان نعرف ونطلّع لك طلبك</p>
