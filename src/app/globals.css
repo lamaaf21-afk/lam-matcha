@@ -524,3 +524,8 @@ button { font-family: inherit; }
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   cursor: grab;
 }
+
+/* نص الواجهة الأولى في المنتصف عشان الشارة الإنجليزية تتناسق مع العنوان */
+.hero-copy { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero-copy .hero-sub { margin-inline: auto; }
+.hero-copy .hero-actions { justify-content: center; }

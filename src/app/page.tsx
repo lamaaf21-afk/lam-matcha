@@ -23,7 +23,7 @@ export default async function Home() {
       <main className="container">
         <div className="frame">
           <section className="hero">
-            <div style={{ position: "relative" }}>
+            <div className="hero-copy">
               <span className="hero-eyebrow latin">{settings.heroEyebrow}</span>
               <h1 className="hero-title display">
                 {titleFirst}
