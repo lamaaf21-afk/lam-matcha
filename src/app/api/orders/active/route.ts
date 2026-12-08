@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentCard } from "@/lib/card";
+import { getDeviceCards } from "@/lib/card";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase/server";
 
@@ -11,13 +11,13 @@ const ACTIVE = ["paid", "free_confirmed", "preparing", "out_for_delivery", "comp
 export async function GET() {
   const none = NextResponse.json({ order: null }, { headers: { "Cache-Control": "no-store" } });
   if (!isSupabaseConfigured) return none;
-  const card = await getCurrentCard();
-  if (!card) return none;
+  const cards = await getDeviceCards();
+  if (cards.length === 0) return none;
   const since = new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString();
   const { data } = await createServiceClient()
     .from("orders")
     .select("id,order_number,status,fulfillment,created_at")
-    .eq("card_id", card.id)
+    .in("card_id", cards.map((c) => c.id))
     .in("status", ACTIVE)
     .gte("created_at", since)
     .order("created_at", { ascending: false })

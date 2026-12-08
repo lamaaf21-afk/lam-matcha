@@ -9,7 +9,7 @@ import { Price } from "@/components/Price";
 import { Shell } from "@/components/Shell";
 import { StampButton } from "@/components/StampButton";
 import { ReviewForm } from "@/components/ReviewForm";
-import { getCurrentCard } from "@/lib/card";
+import { getDeviceCardForOrder } from "@/lib/card";
 import { isSupabaseConfigured } from "@/lib/env";
 import { addressText, CONFIRMED_STATUSES, confirmPaymentForOrder, type Order } from "@/lib/orders";
 import { getSettings, stampImageFor } from "@/lib/settings";
@@ -32,7 +32,7 @@ export default async function OrderPage({
   if (!uuidSchema.safeParse(id).success) notFound();
 
   // الطلب يظهر فقط لنفس الجهاز اللي أنشأه (عن طريق كوكي البطاقة السري)
-  const card = await getCurrentCard();
+  const card = await getDeviceCardForOrder(id);
   if (!card) notFound();
   const db = createServiceClient();
   const load = async () =>
@@ -53,7 +53,7 @@ export default async function OrderPage({
   const pickup = confirmed && !isDelivery
     ? (await db.from("private_settings").select("pickup_map_url,pickup_note").eq("id", 1).maybeSingle()).data
     : null;
-  const freshCard = (await getCurrentCard()) ?? card;
+  const freshCard = (await getDeviceCardForOrder(id)) ?? card;
   const { data: existingReview } = await db.from("reviews").select("id").eq("order_id", order.id).maybeSingle();
 
   return (

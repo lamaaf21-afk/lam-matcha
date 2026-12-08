@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getCurrentCard } from "@/lib/card";
+import { getDeviceCardForOrder } from "@/lib/card";
 import { isSupabaseConfigured, SITE_URL } from "@/lib/env";
 import { isSameOrigin, jsonError } from "@/lib/http";
 import { notifyOwner } from "@/lib/notify";
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   const { orderId, rating, comment, showName } = parsed.data;
 
   // التقييم فقط من نفس الجهاز اللي طلب، وعلى طلب مؤكد
-  const card = await getCurrentCard();
+  const card = await getDeviceCardForOrder(orderId);
   if (!card) return jsonError("ما لقينا طلبك على هذا الجهاز", 404);
   const db = createServiceClient();
   const { data: order } = await db

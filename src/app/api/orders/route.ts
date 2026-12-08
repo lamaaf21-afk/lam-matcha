@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentCard, getOrCreateCard } from "@/lib/card";
+import { findDeviceCardForPhone, getOrCreateCard } from "@/lib/card";
 import { isPaymentConfigured, isSupabaseConfigured } from "@/lib/env";
 import { isSameOrigin, jsonError } from "@/lib/http";
 import { deliveryLines, notifyOwner, orderLines } from "@/lib/notify";
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
   let discount = 0;
   let isFreeCup = false;
   if (freeCupKey) {
-    const card = await getCurrentCard();
+    const card = await findDeviceCardForPhone(phone);
     if (!card || card.stamps < 6) return jsonError("بطاقتك ما فيها ٦ أختام بعد.");
     const line = lines.get(freeCupKey);
     if (!line || !line.is_drink) return jsonError("الكوب المجاني لازم يكون مشروب من السلة.");

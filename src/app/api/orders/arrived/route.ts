@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentCard } from "@/lib/card";
+import { getDeviceCardForOrder } from "@/lib/card";
 import { isSupabaseConfigured, SITE_URL } from "@/lib/env";
 import { isSameOrigin, jsonError } from "@/lib/http";
 import { notifyOwner, orderLines } from "@/lib/notify";
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   const orderId = uuidSchema.safeParse(body?.orderId);
   if (!orderId.success) return jsonError("طلب غير صالح");
 
-  const card = await getCurrentCard();
+  const card = await getDeviceCardForOrder(orderId.data);
   if (!card) return jsonError("ما لقينا طلبك على هذا الجهاز", 404);
 
   const db = createServiceClient();
