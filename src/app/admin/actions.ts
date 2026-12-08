@@ -66,6 +66,29 @@ const productSchema = z.object({
   sort: z.coerce.number().int().min(-1000).max(1000).default(0),
 });
 
+/** رسالة واضحة توضح وش الغلط في الخيارات بالضبط */
+function optionsProblem(raw: unknown): string | null {
+  if (!Array.isArray(raw)) return "الخيارات غير صالحة";
+  if (raw.length > 6) return "أقصى شي 6 مجموعات خيارات للمنتج";
+  for (const [i, g] of raw.entries()) {
+    const name = typeof g?.name === "string" ? g.name.trim() : "";
+    const label = name ? `«${name}»` : `رقم ${i + 1}`;
+    const choices = Array.isArray(g?.choices) ? g.choices : [];
+    if (!name) return `مجموعة الخيارات ${label} ما لها اسم. اكتبي اسمها أو احذفيها 🗑`;
+    if (name.length > 40) return `اسم المجموعة ${label} طويل (أقصى شي 40 حرف)`;
+    if (choices.length === 0) return `مجموعة ${label} ما فيها ولا خيار. اكتبي خيار واحد على الأقل أو احذفيها 🗑`;
+    if (choices.length > 12) return `مجموعة ${label} فيها أكثر من 12 خيار`;
+    for (const c of choices) {
+      if (typeof c?.label === "string" && c.label.trim().length > 40) return `فيه خيار في ${label} طويل (أقصى شي 40 حرف)`;
+      if (!(Number.isFinite(c?.price_halalas) && c.price_halalas >= 0 && c.price_halalas <= 100000)) return `سعر خيار في ${label} غير صحيح`;
+    }
+  }
+  const names = raw.map((g) => String(g?.name ?? "").trim());
+  const dup = names.find((n, i) => names.indexOf(n) !== i);
+  if (dup) return `فيه مجموعتين بنفس الاسم «${dup}». غيّري اسم وحدة منهم`;
+  return null;
+}
+
 export async function saveProductAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();
   const parsed = productSchema.safeParse(Object.fromEntries(fd));
@@ -76,8 +99,10 @@ export async function saveProductAction(_: ActionState, fd: FormData): Promise<A
   } catch {
     return { error: "الخيارات غير صالحة" };
   }
+  const problem = optionsProblem(options);
+  if (problem) return { error: problem };
   const groups = optionGroupsSchema.safeParse(options);
-  if (!groups.success) return { error: "تأكد إن كل مجموعة خيارات لها اسم وخيار واحد على الأقل" };
+  if (!groups.success) return { error: "فيه مشكلة في خيارات المنتج، راجعيها" };
   const id = fd.get("id");
   const row: Record<string, unknown> = {
     allergens: parsed.data.allergens,
