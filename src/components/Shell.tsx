@@ -1,6 +1,7 @@
 import { CartProvider } from "./CartContext";
 import { CartDrawer } from "./CartDrawer";
 import { Header } from "./Header";
+import { ActiveOrderBar } from "./ActiveOrderBar";
 import { activePromoPercent, type SiteSettings } from "@/lib/settings";
 
 export function Shell({ settings, children }: { settings: SiteSettings; children: React.ReactNode }) {
@@ -19,6 +20,7 @@ export function Shell({ settings, children }: { settings: SiteSettings; children
         )}
         <Header open={settings.storeOpen} label={settings.storeOpen ? settings.openLabel : settings.closedLabel} />
         {children}
+        <ActiveOrderBar />
         <CartDrawer />
       </div>
     </CartProvider>
