@@ -24,6 +24,7 @@ export type Order = {
   payment_method: string | null;
   paid_at: string | null;
   stamp_added: boolean;
+  arrived_at?: string | null;
   created_at: string;
 };
 

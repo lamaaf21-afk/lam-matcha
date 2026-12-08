@@ -39,6 +39,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
       </div>
 
       {o.is_free_cup && <div className="alert ok no-print" style={{ marginBottom: 16 }}>🎁 هذا طلب كوب مجاني — العميل استخدم ٦ أختام.</div>}
+      {o.arrived_at && <div className="alert ok no-print" style={{ marginBottom: 16 }}>🚗 العميل وصل الساعة {formatDate(o.arrived_at)}</div>}
       {o.status === "pending_payment" && <div className="alert no-print" style={{ marginBottom: 16 }}>هذا الطلب ما انْدفع — لا تجهّزه.</div>}
 
       <article className="invoice panel">

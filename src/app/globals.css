@@ -453,3 +453,7 @@ button { font-family: inherit; }
 .progress-steps li.is-current .dot { background: var(--pink-deep); }
 .progress-text { margin: 0; font-size: 17px; line-height: 1.8; }
 .progress-note { display: block; margin-top: 4px; font-size: 14px; }
+
+/* ---------- زر وصلت ---------- */
+.arrived-card { display: grid; gap: 12px; text-align: center; }
+.pay-warning { margin: 12px 0 0; font-size: 14px; font-weight: 700; color: #8a1c1c; text-align: center; }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrivedButton } from "@/components/ArrivedButton";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { ClearCart } from "@/components/ClearCart";
 import { OrderProgress } from "@/components/OrderProgress";
@@ -64,6 +65,7 @@ export default async function OrderPage({
               </p>
               <OrderProgress status={order.status} prepTime={settings.prepTime} prepNote={settings.prepNote} />
               {order.status !== "completed" && <AutoRefresh seconds={20} />}
+              <ArrivedButton key={order.arrived_at ? "a" : "n"} orderId={order.id} alreadyArrived={Boolean(order.arrived_at)} />
               <section className="panel">
                 <StampButton
                   orderId={order.id}

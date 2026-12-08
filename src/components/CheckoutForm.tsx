@@ -202,6 +202,7 @@ export function CheckoutForm({
                 {busy ? "لحظة…" : total === 0 ? "أكّد طلب الكوب المجاني" : <>متابعة للدفع · <Price halalas={total} /></>}
               </button>
             )}
+            {storeOpen && !demo && <p className="pay-warning">* بعد الدفع لا يمكن تعديل الطلب أو استرجاع المبلغ</p>}
           </form>
         ) : (
           <div className="pay-methods" ref={formRef}>
@@ -209,6 +210,7 @@ export function CheckoutForm({
             <p className="hint" style={{ margin: 0 }}>
               ادفع بـ Apple Pay بلمسة، أو بالبطاقة (مدى، فيزا، ماستركارد). طلبك ما يتأكد إلا بعد نجاح الدفع.
             </p>
+            <p className="pay-warning" style={{ marginTop: 0 }}>* بعد الدفع لا يمكن تعديل الطلب أو استرجاع المبلغ</p>
             <div className="mysr-form" />
             <div className="pay-note">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>

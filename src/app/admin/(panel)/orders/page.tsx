@@ -45,7 +45,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   <td>{o.customer_name}{o.is_free_cup && <span title="كوب مجاني"> 🎁</span>}</td>
                   <td dir="ltr" style={{ textAlign: "right" }}><a href={`tel:${o.phone}`}>{o.phone}</a></td>
                   <td className="hint">{o.items.map((i) => `${i.name}${i.options?.length ? ` (${i.options.map((x) => x.choice).join("، ")})` : ""} ×${i.qty}`).join(" · ")}</td>
-                  <td><span className={`pill s-${o.status}`}>{STATUS_LABELS[o.status]}</span></td>
+                  <td><span className={`pill s-${o.status}`}>{STATUS_LABELS[o.status]}</span>{o.arrived_at && o.status !== "completed" ? <> <span className="pill s-paid">🚗 وصل</span></> : null}</td>
                   <td className="hint">{formatDate(o.created_at)}</td>
                   <td className="num"><Price halalas={o.total_halalas} /></td>
                   <td><Link href={`/admin/orders/${o.id}`} className="btn btn-light btn-sm">فتح / فاتورة</Link></td>
