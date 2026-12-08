@@ -23,9 +23,15 @@ function fromGroups(g: Group[]): OptionGroup[] {
     .filter((x) => x.name || x.choices.length);
 }
 
+/** المنتج الجديد يبدأ بالإضافات الثابتة (تقدرين تحذفينها) */
+const DEFAULT_EXTRAS: OptionGroup[] = [
+  { name: "اكسترا ماتشا", required: false, choices: [{ label: "أضف", price_halalas: 100 }] },
+  { name: "اكسترا فوم", required: false, choices: [{ label: "أضف", price_halalas: 100 }] },
+];
+
 export function ProductForm({ product }: { product?: Product & { created_at?: string } }) {
   const [state, action, pending] = useActionState(saveProductAction, undefined);
-  const [groups, setGroups] = useState<Group[]>(toGroups(product?.options ?? []));
+  const [groups, setGroups] = useState<Group[]>(toGroups(product?.options ?? DEFAULT_EXTRAS));
   const [preview, setPreview] = useState({
     name: product?.name ?? "",
     name_en: product?.name_en ?? "",
