@@ -11,7 +11,7 @@ import { StampButton } from "@/components/StampButton";
 import { ReviewForm } from "@/components/ReviewForm";
 import { getCurrentCard } from "@/lib/card";
 import { isSupabaseConfigured } from "@/lib/env";
-import { CONFIRMED_STATUSES, confirmPaymentForOrder, type Order } from "@/lib/orders";
+import { addressText, CONFIRMED_STATUSES, confirmPaymentForOrder, type Order } from "@/lib/orders";
 import { getSettings, stampImageFor } from "@/lib/settings";
 import { createServiceClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validation";
@@ -48,6 +48,11 @@ export default async function OrderPage({
 
   const settings = await getSettings();
   const confirmed = CONFIRMED_STATUSES.includes(order.status);
+  const isDelivery = order.fulfillment === "delivery";
+  // موقع البيت ما ينقرأ إلا بعد الدفع ولطلبات الاستلام بس
+  const pickup = confirmed && !isDelivery
+    ? (await db.from("private_settings").select("pickup_map_url,pickup_note").eq("id", 1).maybeSingle()).data
+    : null;
   const freshCard = (await getCurrentCard()) ?? card;
   const { data: existingReview } = await db.from("reviews").select("id").eq("order_id", order.id).maybeSingle();
 
@@ -63,9 +68,31 @@ export default async function OrderPage({
               <p style={{ fontSize: 18, margin: 0 }}>
                 رقم الطلب <strong dir="ltr">#{order.order_number}</strong>
               </p>
-              <OrderProgress status={order.status} prepTime={settings.prepTime} prepNote={settings.prepNote} />
+              <div className="fulfill-badge">{isDelivery ? "🛵 طلب توصيل" : "🏠 طلب استلام من المنزل"}</div>
+              <OrderProgress status={order.status} prepTime={settings.prepTime} prepNote={settings.prepNote} delivery={isDelivery} />
               {order.status !== "completed" && <AutoRefresh seconds={20} />}
-              <ArrivedButton key={order.arrived_at ? "a" : "n"} orderId={order.id} alreadyArrived={Boolean(order.arrived_at)} />
+              {isDelivery ? (
+                order.address && (
+                  <section className="panel pickup-card">
+                    <b>عنوان التوصيل</b>
+                    <span>{addressText(order.address)}</span>
+                    {order.address.driverNote && <span className="hint">ملاحظة للمندوب: {order.address.driverNote}</span>}
+                  </section>
+                )
+              ) : (
+                <>
+                  {pickup && (pickup.pickup_map_url || pickup.pickup_note) && (
+                    <section className="panel pickup-card">
+                      <b>موقع الاستلام 📍</b>
+                      {pickup.pickup_map_url && (
+                        <a className="map-link" href={pickup.pickup_map_url} target="_blank" rel="noopener noreferrer">📍 افتح في خرائط قوقل</a>
+                      )}
+                      {pickup.pickup_note && <span>{pickup.pickup_note}</span>}
+                    </section>
+                  )}
+                  <ArrivedButton key={order.arrived_at ? "a" : "n"} orderId={order.id} alreadyArrived={Boolean(order.arrived_at)} />
+                </>
+              )}
               <section className="panel">
                 <StampButton
                   orderId={order.id}
@@ -110,6 +137,9 @@ export default async function OrderPage({
                     <td className="num"><Price halalas={it.unit_halalas * it.qty} /></td>
                   </tr>
                 ))}
+                {(order.delivery_fee_halalas ?? 0) > 0 && (
+                  <tr><td>رسوم التوصيل</td><td /><td className="num"><Price halalas={order.delivery_fee_halalas ?? 0} /></td></tr>
+                )}
                 {order.discount_halalas > 0 && (
                   <tr><td>كوب مجاني</td><td /><td className="num">− <Price halalas={order.discount_halalas} /></td></tr>
                 )}

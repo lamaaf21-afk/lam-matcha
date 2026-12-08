@@ -21,6 +21,19 @@ export const orderRequestSchema = z.object({
     .min(1, "السلة فاضية")
     .max(30),
   freeCupKey: z.string().max(400).optional().nullable(),
+  fulfillment: z.enum(["pickup", "delivery"], { message: "اختر استلام أو توصيل" }),
+  address: z
+    .object({
+      district: z.string().trim().min(2, "اكتب الحي").max(60),
+      street: z.string().trim().min(3, "اكتب الشارع أو وصف المكان").max(160),
+      unit: z.string().trim().max(40).optional().default(""),
+      shortAddress: z.string().trim().max(12).optional().default(""),
+      driverNote: z.string().trim().max(160).optional().default(""),
+      lat: z.number().min(16, "موقعك برا نطاق التوصيل").max(33, "موقعك برا نطاق التوصيل").optional(),
+      lng: z.number().min(34, "موقعك برا نطاق التوصيل").max(56, "موقعك برا نطاق التوصيل").optional(),
+    })
+    .optional()
+    .nullable(),
 });
 
 export const uuidSchema = z.string().uuid();

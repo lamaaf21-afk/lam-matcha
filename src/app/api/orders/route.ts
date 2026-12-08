@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { getCurrentCard, getOrCreateCard } from "@/lib/card";
 import { isPaymentConfigured, isSupabaseConfigured } from "@/lib/env";
 import { isSameOrigin, jsonError } from "@/lib/http";
-import { notifyOwner, orderLines } from "@/lib/notify";
+import { deliveryLines, notifyOwner, orderLines } from "@/lib/notify";
 import type { OrderItem } from "@/lib/orders";
 import { rateLimit } from "@/lib/ratelimit";
 import { createServiceClient } from "@/lib/supabase/server";
 import { orderRequestSchema } from "@/lib/validation";
 import { parseGroups, resolveSelection, selectionKey } from "@/lib/options";
 import { SITE_URL } from "@/lib/env";
-import { activePromoPercent, getSettings } from "@/lib/settings";
+import { activePromoPercent, deliveryFeeHalalas, getSettings } from "@/lib/settings";
 import { applyPromo } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,14 @@ export async function POST(req: Request) {
   }
   const parsed = orderRequestSchema.safeParse(body);
   if (!parsed.success) return jsonError(parsed.error.issues[0]?.message ?? "بيانات غير صالحة");
-  const { name, phone, notes, items, freeCupKey } = parsed.data;
+  const { name, phone, notes, items, freeCupKey, fulfillment, address } = parsed.data;
+  if (fulfillment === "pickup" && !settings.pickupEnabled) return jsonError("الاستلام غير متاح حالياً، اختر توصيل.");
+  if (fulfillment === "delivery" && !settings.deliveryEnabled) return jsonError("التوصيل غير متاح حالياً، اختر استلام.");
+  if (fulfillment === "delivery" && !address) return jsonError("اكتب عنوان التوصيل");
+  const deliveryFee = fulfillment === "delivery" ? deliveryFeeHalalas(settings) : 0;
+  const cleanAddress = fulfillment === "delivery" && address
+    ? Object.fromEntries(Object.entries(address).filter(([, v]) => v !== "" && v !== undefined))
+    : null;
 
   // الأسعار والخيارات تُحسب من قاعدة البيانات فقط — ما نثق بأي سعر يجي من المتصفح
   const db = createServiceClient();
@@ -68,7 +75,7 @@ export async function POST(req: Request) {
     discount = line.unit_halalas;
     isFreeCup = true;
   }
-  const total = subtotal - discount;
+  const total = subtotal - discount + deliveryFee;
   if (total > 0 && !isPaymentConfigured) return jsonError("الدفع غير مفعّل بعد.", 503);
   if (total > 0 && total < 100) return jsonError("أقل مبلغ للدفع ١ ريال.");
 
@@ -84,6 +91,9 @@ export async function POST(req: Request) {
       items: orderItems,
       subtotal_halalas: subtotal,
       discount_halalas: discount,
+      fulfillment,
+      delivery_fee_halalas: deliveryFee,
+      address: cleanAddress,
       total_halalas: total,
       is_free_cup: isFreeCup,
       promo_percent: promo,
@@ -95,7 +105,7 @@ export async function POST(req: Request) {
   if (total === 0) {
     const { data: ok } = await db.rpc("confirm_free_order", { p_order: order.id });
     if (ok !== true) return jsonError("ما قدرنا نأكد الكوب المجاني.", 409);
-    await notifyOwner(`طلب كوب مجاني #${order.order_number}`, `${orderLines(orderItems, notes)}\n${name} — ${phone} يطلب كوبه المجاني`, `${SITE_URL}/admin/orders/${order.id}`);
+    await notifyOwner(`${fulfillment === "delivery" ? "🛵 توصيل" : "🏠 استلام"} — طلب كوب مجاني #${order.order_number}`, `${orderLines(orderItems, notes)}\n${name} — ${phone} يطلب كوبه المجاني${deliveryLines(fulfillment, cleanAddress)}`, `${SITE_URL}/admin/orders/${order.id}`);
     return NextResponse.json({ orderId: order.id, requiresPayment: false }, { headers: { "Cache-Control": "no-store" } });
   }
 

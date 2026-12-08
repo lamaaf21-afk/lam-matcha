@@ -14,7 +14,7 @@ function Field({ label, name, value, area, hint, dir }: { label: string; name: s
   );
 }
 
-export function SettingsForm({ settings: s, stampPreviews }: { settings: SiteSettings; stampPreviews: string[] }) {
+export function SettingsForm({ settings: s, stampPreviews, pickup }: { settings: SiteSettings; stampPreviews: string[]; pickup: { mapUrl: string; note: string; ready: boolean } }) {
   const [state, action, pending] = useActionState(saveSettingsAction, undefined);
   return (
     <form action={action} className="settings-form">
@@ -39,6 +39,28 @@ export function SettingsForm({ settings: s, stampPreviews }: { settings: SiteSet
           <div className="field"><label>ينتهي في (اختياري)</label><input name="promoEndsAt" type="date" defaultValue={s.promoEndsAt} dir="ltr" /><span className="hint">بعد هالتاريخ يختفي الخصم تلقائياً</span></div>
         </div>
         <Field label="وصف العرض" name="promoText" value={s.promoText} />
+      </section>
+
+      <section className="panel">
+        <h2 className="display">الاستلام والتوصيل</h2>
+        <input type="hidden" name="fulfillmentSection" value="1" />
+        <div style={{ display: "flex", gap: 20, flexWrap: "wrap", marginBottom: 12 }}>
+          <label style={{ fontWeight: 800, display: "flex", gap: 8, alignItems: "center" }}>
+            <input type="checkbox" name="pickupEnabled" defaultChecked={s.pickupEnabled} /> 🏠 استلام من المنزل
+          </label>
+          <label style={{ fontWeight: 800, display: "flex", gap: 8, alignItems: "center" }}>
+            <input type="checkbox" name="deliveryEnabled" defaultChecked={s.deliveryEnabled} /> 🛵 توصيل
+          </label>
+        </div>
+        <div className="field" style={{ maxWidth: 220 }}>
+          <label htmlFor="deliveryFee">رسوم التوصيل (ريال)</label>
+          <input id="deliveryFee" name="deliveryFee" type="number" min={0} max={200} step="0.5" defaultValue={s.deliveryFee} dir="ltr" />
+        </div>
+        <h3 style={{ margin: "16px 0 4px" }}>موقع البيت للاستلام 🔒</h3>
+        <p className="hint" style={{ marginTop: 0 }}>ما يظهر لأحد في الموقع. يظهر بس للعميل اللي دفع واختار استلام، في صفحة طلبه.</p>
+        {!pickup.ready && <div className="alert" style={{ marginBottom: 12 }}>شغّلي ملف SQL التوصيل (004) في Supabase أول عشان ينحفظ الموقع.</div>}
+        <Field label="رابط موقع البيت من خرائط قوقل" name="pickupMapUrl" value={pickup.mapUrl} dir="ltr" hint="خرائط قوقل > اضغطي مطولاً على بيتك > مشاركة > نسخ الرابط" />
+        <Field label="وصف للعميل" name="pickupNote" value={pickup.note} hint="مثال: الباب الأسود عند الدرج" />
       </section>
 
       <section className="panel">

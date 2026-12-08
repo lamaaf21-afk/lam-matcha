@@ -41,6 +41,11 @@ export type SiteSettings = {
   /** وقت التحضير المتوقع اللي يشوفه الزبون بعد الطلب */
   prepTime: string;
   prepNote: string;
+  /** طرق الاستلام */
+  pickupEnabled: boolean;
+  deliveryEnabled: boolean;
+  /** رسوم التوصيل بالريال */
+  deliveryFee: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -53,6 +58,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   promoText: "على كل المنيو — لفترة محدودة",
   promoEndsAt: "",
   prepTime: "10-15 دقيقة",
+  pickupEnabled: true,
+  deliveryEnabled: true,
+  deliveryFee: "15",
   prepNote: "إذا كان فيه زحمة طلبات ممكن يتأخر شوي، وبنحاول نخلصه لك بأسرع وقت 💚",
   openLabel: "مفتوح الآن",
   closedLabel: "مغلق حالياً",
@@ -125,4 +133,10 @@ export function activePromoPercent(s: SiteSettings, now = Date.now()): number {
 export function stampImageFor(settings: SiteSettings, count: number): string {
   const c = Math.max(0, Math.min(6, count));
   return settings.stampImages[c] || `/stamps/stamp-${c}.webp`;
+}
+
+/** رسوم التوصيل بالهللة (من الإعدادات، بين 0 و 200 ريال) */
+export function deliveryFeeHalalas(s: SiteSettings) {
+  const n = Number(s.deliveryFee);
+  return Number.isFinite(n) && n >= 0 && n <= 200 ? Math.round(n * 100) : 1500;
 }

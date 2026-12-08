@@ -9,6 +9,10 @@ import { Price } from "./Price";
 import { resolveSelection, type OptionGroup } from "@/lib/options";
 import { applyPromo } from "@/lib/format";
 
+type Addr = { district: string; street: string; unit: string; shortAddress: string; driverNote: string; lat?: number; lng?: number };
+const EMPTY_ADDR: Addr = { district: "", street: "", unit: "", shortAddress: "", driverNote: "" };
+const ADDR_KEY = "lam-address-v1";
+
 type CatalogItem = { id: string; name: string; price: number; isDrink: boolean; options: OptionGroup[] };
 
 declare global {
@@ -43,6 +47,9 @@ export function CheckoutForm({
   storeOpen,
   closedLabel,
   promo,
+  pickupEnabled,
+  deliveryEnabled,
+  deliveryFee,
 }: {
   catalog: CatalogItem[];
   demo: boolean;
@@ -51,6 +58,9 @@ export function CheckoutForm({
   storeOpen: boolean;
   closedLabel: string;
   promo: number;
+  pickupEnabled: boolean;
+  deliveryEnabled: boolean;
+  deliveryFee: number;
 }) {
   const router = useRouter();
   const { lines, setQty } = useCart();
@@ -60,6 +70,11 @@ export function CheckoutForm({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [payment, setPayment] = useState<{ orderId: string; total: number } | null>(null);
+  // نوع الطلب: ما نختار شي مسبقاً إلا إذا فيه طريقة وحدة بس متاحة
+  const onlyOne = pickupEnabled !== deliveryEnabled ? (pickupEnabled ? "pickup" : "delivery") : null;
+  const [mode, setMode] = useState<"pickup" | "delivery" | null>(onlyOne);
+  const [addr, setAddr] = useState<Addr>(EMPTY_ADDR);
+  const [locState, setLocState] = useState<"idle" | "busy" | "ok" | "err">("idle");
   const formRef = useRef<HTMLDivElement>(null);
 
   // نعتمد أسعار الخادم دائماً، ونشيل أي منتج ما عاد متوفر
@@ -77,7 +92,33 @@ export function CheckoutForm({
   const subtotal = priced.reduce((s, l) => s + l.price * l.qty, 0);
   const freeLine = useFree ? drinks.find((d) => d.key === freeId) ?? drinks[0] : undefined;
   const discount = freeLine ? freeLine.price : 0;
-  const total = subtotal - discount;
+  const fee = mode === "delivery" ? deliveryFee : 0;
+  const total = subtotal - discount + fee;
+
+  // نتذكر آخر عنوان توصيل في جوال العميل نفسه
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(ADDR_KEY) || "null");
+      if (saved && typeof saved === "object") setAddr({ ...EMPTY_ADDR, ...saved });
+    } catch {}
+  }, []);
+
+  function setField(k: keyof Addr, v: string) {
+    setAddr((a) => ({ ...a, [k]: v }));
+  }
+
+  function useMyLocation() {
+    if (!navigator.geolocation) return setLocState("err");
+    setLocState("busy");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setAddr((a) => ({ ...a, lat: pos.coords.latitude, lng: pos.coords.longitude }));
+        setLocState("ok");
+      },
+      () => setLocState("err"),
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
+  }
 
   useEffect(() => {
     if (demo) return;
@@ -122,6 +163,15 @@ export function CheckoutForm({
     e.preventDefault();
     setError("");
     const fd = new FormData(e.currentTarget);
+    if (!mode) {
+      setError("اختر طريقة الاستلام: استلام من المنزل أو توصيل");
+      document.getElementById("fulfillment")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (mode === "delivery") {
+      const { lat: _a, lng: _b, ...text } = addr;
+      try { localStorage.setItem(ADDR_KEY, JSON.stringify(text)); } catch {}
+    }
     setBusy(true);
     try {
       const res = await fetch("/api/orders", {
@@ -133,6 +183,8 @@ export function CheckoutForm({
           notes: fd.get("notes"),
           items: priced.map((l) => ({ id: l.id, qty: l.qty, options: l.options })),
           freeCupKey: freeLine?.key ?? null,
+          fulfillment: mode,
+          address: mode === "delivery" ? addr : null,
         }),
       });
       const data = await res.json();
@@ -171,6 +223,57 @@ export function CheckoutForm({
               <label htmlFor="phone">رقم الجوال</label>
               <input id="phone" name="phone" required inputMode="tel" placeholder="05xxxxxxxx" pattern="^(\+?966|0)?5[0-9]{8}$" autoComplete="tel" dir="ltr" style={{ textAlign: "right" }} />
             </div>
+            <fieldset className="fulfill" id="fulfillment">
+              <legend>كيف تبي تستلم طلبك؟</legend>
+              <div className="fulfill-options">
+                {pickupEnabled && (
+                  <button type="button" className={`fulfill-opt${mode === "pickup" ? " is-on" : ""}`} aria-pressed={mode === "pickup"} onClick={() => setMode("pickup")}>
+                    <span className="ic" aria-hidden>🏠</span>
+                    <b>استلام من المنزل</b>
+                    <small>تجي تاخذه بنفسك<br />بدون رسوم</small>
+                  </button>
+                )}
+                {deliveryEnabled && (
+                  <button type="button" className={`fulfill-opt${mode === "delivery" ? " is-on" : ""}`} aria-pressed={mode === "delivery"} onClick={() => setMode("delivery")}>
+                    <span className="ic" aria-hidden>🛵</span>
+                    <b>توصيل</b>
+                    <small>يوصلك على عنوانك<br />رسوم <Price halalas={deliveryFee} /></small>
+                  </button>
+                )}
+              </div>
+              {mode === "pickup" && <p className="hint" style={{ margin: "8px 0 0" }}>موقع الاستلام يطلع لك بعد الدفع 📍</p>}
+              {mode === "delivery" && (
+                <div className="fulfill-address">
+                  <button type="button" className={`loc-btn${locState === "ok" ? " is-ok" : ""}`} onClick={useMyLocation} disabled={locState === "busy"}>
+                    {locState === "busy" ? "نحدد موقعك…" : locState === "ok" ? "✓ تم تحديد موقعك" : "📍 استخدم موقعي الحالي"}
+                  </button>
+                  {locState === "err" && <p className="hint" style={{ margin: 0, color: "#8a1c1c" }}>ما قدرنا نحدد موقعك. اسمح للمتصفح بالموقع، أو اكتب العنوان بالتفصيل.</p>}
+                  <div className="field">
+                    <label htmlFor="district">الحي *</label>
+                    <input id="district" required minLength={2} maxLength={60} value={addr.district} onChange={(e) => setField("district", e.target.value)} placeholder="مثال: حي النرجس" />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="street">الشارع أو وصف المكان *</label>
+                    <input id="street" required minLength={3} maxLength={160} value={addr.street} onChange={(e) => setField("street", e.target.value)} placeholder="فيلا بيضاء جنب المسجد…" />
+                  </div>
+                  <div className="grid-2">
+                    <div className="field">
+                      <label htmlFor="unit">رقم البيت أو الشقة</label>
+                      <input id="unit" maxLength={40} value={addr.unit} onChange={(e) => setField("unit", e.target.value)} />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="shortAddress">العنوان الوطني المختصر</label>
+                      <input id="shortAddress" maxLength={12} dir="ltr" value={addr.shortAddress} onChange={(e) => setField("shortAddress", e.target.value.toUpperCase())} placeholder="RRRD2929" />
+                    </div>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="driverNote">ملاحظة للمندوب</label>
+                    <input id="driverNote" maxLength={160} value={addr.driverNote} onChange={(e) => setField("driverNote", e.target.value)} placeholder="مثال: اتصل لما توصل" />
+                  </div>
+                </div>
+              )}
+            </fieldset>
+
             <div className="field">
               <label htmlFor="notes">ملاحظات (اختياري)</label>
               <textarea id="notes" name="notes" maxLength={300} placeholder="مثلاً: ثلج خفيف، بدون سكر…" />
@@ -190,6 +293,11 @@ export function CheckoutForm({
               </div>
             )}
 
+            {mode && (
+              <div className={`fulfill-summary ${mode}`}>
+                {mode === "delivery" ? `🛵 طلبك: توصيل${addr.district ? ` إلى ${addr.district}` : ""}` : "🏠 طلبك: استلام من المنزل"}
+              </div>
+            )}
             {error && <div className="alert" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
             {!storeOpen ? (
               <div className="alert">{closedLabel} — ما نستقبل طلبات الحين. ارجع لنا قريب 💚</div>
@@ -242,6 +350,13 @@ export function CheckoutForm({
                 <td className="num"><Price halalas={l.price * l.qty} /></td>
               </tr>
             ))}
+            {fee > 0 && (
+              <tr>
+                <td>رسوم التوصيل</td>
+                <td />
+                <td className="num"><Price halalas={fee} /></td>
+              </tr>
+            )}
             {discount > 0 && (
               <tr>
                 <td>كوب مجاني ({freeLine?.name})</td>

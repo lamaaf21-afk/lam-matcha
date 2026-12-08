@@ -27,7 +27,7 @@ export default async function Dashboard() {
   const today = orders.filter((o) => o.created_at >= todayIso);
   const sum = (list: Order[]) => list.reduce((s, o) => s + o.total_halalas, 0);
   const cups = (list: Order[]) => list.reduce((s, o) => s + o.items.reduce((a, i) => a + i.qty, 0), 0);
-  const open = orders.filter((o) => o.status === "paid" || o.status === "free_confirmed" || o.status === "preparing");
+  const open = orders.filter((o) => o.status === "paid" || o.status === "free_confirmed" || o.status === "preparing" || o.status === "out_for_delivery");
 
   return (
     <>

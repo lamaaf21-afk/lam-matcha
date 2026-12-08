@@ -142,6 +142,22 @@ export async function saveSettingsAction(_: ActionState, fd: FormData): Promise<
   if (next.promoEndsAt && !/^\d{4}-\d{2}-\d{2}$/.test(next.promoEndsAt)) return { error: "تاريخ نهاية الخصم غير صحيح" };
   const pct = Number(next.promoPercent);
   if (next.promoActive && !(Number.isInteger(pct) && pct >= 1 && pct <= 90)) return { error: "نسبة الخصم لازم تكون رقم من 1 إلى 90" };
+  if (fd.get("fulfillmentSection") === "1") {
+    next.pickupEnabled = fd.get("pickupEnabled") === "on";
+    next.deliveryEnabled = fd.get("deliveryEnabled") === "on";
+    if (!next.pickupEnabled && !next.deliveryEnabled) return { error: "لازم تخلين طريقة وحدة على الأقل: استلام أو توصيل" };
+    const fee = Number(fd.get("deliveryFee"));
+    if (!(Number.isFinite(fee) && fee >= 0 && fee <= 200)) return { error: "رسوم التوصيل لازم تكون رقم من 0 إلى 200" };
+    next.deliveryFee = String(fee);
+    const mapUrl = String(fd.get("pickupMapUrl") ?? "").trim().slice(0, 500);
+    const note = String(fd.get("pickupNote") ?? "").trim().slice(0, 300);
+    if (mapUrl && !/^https:\/\/[^\s]+$/.test(mapUrl)) return { error: "رابط الموقع لازم يبدأ بـ https://" };
+    const { error: privErr } = await supabase
+      .from("private_settings")
+      .update({ pickup_map_url: mapUrl || null, pickup_note: note || null, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (privErr) return { error: "ما قدرنا نحفظ موقع البيت. تأكدي إنك شغلتِ ملف SQL التوصيل (004)." };
+  }
   const marquee = fd.get("marquee");
   if (typeof marquee === "string") next.marquee = marquee.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 12);
 
@@ -207,7 +223,7 @@ export async function saveFeesAction(fd: FormData) {
 }
 
 // ---------------- الطلبات والتنبيهات ----------------
-const STATUSES = ["paid", "preparing", "completed", "cancelled", "free_confirmed"] as const;
+const STATUSES = ["paid", "preparing", "out_for_delivery", "completed", "cancelled", "free_confirmed"] as const;
 
 export async function updateOrderStatusAction(fd: FormData) {
   const { supabase } = await requireAdmin();

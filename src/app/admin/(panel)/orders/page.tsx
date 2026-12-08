@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/format";
 import { CONFIRMED_STATUSES, STATUS_LABELS, type Order } from "@/lib/orders";
 
 const FILTERS: Record<string, { label: string; statuses: string[] }> = {
-  active: { label: "تحتاج تجهيز", statuses: ["paid", "free_confirmed", "preparing"] },
+  active: { label: "تحتاج تجهيز", statuses: ["paid", "free_confirmed", "preparing", "out_for_delivery"] },
   all: { label: "كل المؤكدة", statuses: CONFIRMED_STATUSES },
   completed: { label: "مكتملة", statuses: ["completed"] },
   pending: { label: "لم تُدفع", statuses: ["pending_payment"] },
@@ -45,7 +45,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   <td>{o.customer_name}{o.is_free_cup && <span title="كوب مجاني"> 🎁</span>}</td>
                   <td dir="ltr" style={{ textAlign: "right" }}><a href={`tel:${o.phone}`}>{o.phone}</a></td>
                   <td className="hint">{o.items.map((i) => `${i.name}${i.options?.length ? ` (${i.options.map((x) => x.choice).join("، ")})` : ""} ×${i.qty}`).join(" · ")}</td>
-                  <td><span className={`pill s-${o.status}`}>{STATUS_LABELS[o.status]}</span>{o.arrived_at && o.status !== "completed" ? <> <span className="pill s-paid">🚗 وصل</span></> : null}</td>
+                  <td><span className={`pill s-${o.status}`}>{STATUS_LABELS[o.status]}</span>{o.arrived_at && o.status !== "completed" ? <> <span className="pill s-paid">🚗 وصل</span></> : null} <span className="hint">{o.fulfillment === "delivery" ? "🛵 توصيل" : "🏠 استلام"}</span></td>
                   <td className="hint">{formatDate(o.created_at)}</td>
                   <td className="num"><Price halalas={o.total_halalas} /></td>
                   <td><Link href={`/admin/orders/${o.id}`} className="btn btn-light btn-sm">فتح / فاتورة</Link></td>

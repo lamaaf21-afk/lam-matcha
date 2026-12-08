@@ -3,7 +3,7 @@ import { Price } from "@/components/Price";
 import { PrintButton } from "@/components/PrintButton";
 import { requireAdmin } from "@/lib/admin";
 import { formatDate } from "@/lib/format";
-import { STATUS_LABELS, type Order } from "@/lib/orders";
+import { addressMapUrl, addressText, STATUS_LABELS, type Order } from "@/lib/orders";
 import { uuidSchema } from "@/lib/validation";
 import { updateOrderStatusAction } from "../../../actions";
 
@@ -29,7 +29,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             <form action={updateOrderStatusAction} style={{ display: "flex", gap: 8 }}>
               <input type="hidden" name="id" value={o.id} />
               <select name="status" defaultValue={o.status} className="input" style={{ width: "auto", padding: "8px 12px" }}>
-                {["paid", "free_confirmed", "preparing", "completed", "cancelled"].map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
+                {["paid", "free_confirmed", "preparing", ...(o.fulfillment === "delivery" ? ["out_for_delivery"] : []), "completed", "cancelled"].map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
               </select>
               <button className="btn btn-light btn-sm">تحديث الحالة</button>
             </form>
@@ -58,6 +58,14 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           <div><span className="hint">الحالة</span><br /><b>{STATUS_LABELS[o.status]}</b></div>
           <div><span className="hint">طريقة الدفع</span><br /><b>{METHOD[o.payment_method ?? ""] ?? o.payment_method ?? "—"}</b></div>
         </div>
+        <div className="fulfill-summary" style={{ margin: "12px 0" }}>{o.fulfillment === "delivery" ? "🛵 طلب توصيل" : "🏠 استلام من المنزل"}</div>
+        {o.fulfillment === "delivery" && o.address && (
+          <p style={{ margin: "0 0 12px" }}>
+            <span className="hint">العنوان:</span> <b>{addressText(o.address)}</b>
+            {o.address.driverNote && <><br /><span className="hint">ملاحظة للمندوب:</span> <b>{o.address.driverNote}</b></>}
+            {addressMapUrl(o.address) && <><br /><a href={addressMapUrl(o.address)!} target="_blank" rel="noopener noreferrer">📍 افتح الموقع في خرائط قوقل</a></>}
+          </p>
+        )}
         {o.notes && <p><span className="hint">ملاحظات العميل:</span> <b>{o.notes}</b></p>}
         <table className="table">
           <thead><tr><th>المنتج</th><th className="num">الكمية</th><th className="num">السعر</th><th className="num">المجموع</th></tr></thead>
@@ -74,6 +82,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
         </table>
         <div className="invoice-totals">
           <div className="row"><span>المجموع الفرعي</span><Price halalas={o.subtotal_halalas} /></div>
+          {(o.delivery_fee_halalas ?? 0) > 0 && <div className="row"><span>رسوم التوصيل</span><span><Price halalas={o.delivery_fee_halalas ?? 0} /></span></div>}
           {o.discount_halalas > 0 && <div className="row"><span>خصم الكوب المجاني</span><span>− <Price halalas={o.discount_halalas} /></span></div>}
           <div className="row total"><span>الإجمالي</span><Price halalas={o.total_halalas} /></div>
         </div>

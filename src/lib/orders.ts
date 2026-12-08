@@ -1,10 +1,31 @@
 import "server-only";
 import { fetchPayment } from "@/lib/moyasar";
-import { notifyOwner, orderLines } from "@/lib/notify";
+import { deliveryLines, notifyOwner, orderLines } from "@/lib/notify";
 import { SITE_URL } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase/server";
 
 export type OrderItem = { product_id: string; name: string; unit_halalas: number; qty: number; options?: { group: string; choice: string }[] };
+
+export type DeliveryAddress = {
+  district: string;
+  street: string;
+  unit?: string;
+  shortAddress?: string;
+  driverNote?: string;
+  lat?: number;
+  lng?: number;
+};
+
+/** رابط خرائط قوقل لعنوان التوصيل */
+export function addressMapUrl(a: DeliveryAddress | null | undefined) {
+  if (!a || typeof a.lat !== "number" || typeof a.lng !== "number") return null;
+  return `https://www.google.com/maps?q=${a.lat.toFixed(6)},${a.lng.toFixed(6)}`;
+}
+
+export function addressText(a: DeliveryAddress | null | undefined) {
+  if (!a) return "";
+  return [a.district, a.street, a.unit, a.shortAddress].filter(Boolean).join("، ");
+}
 
 export type Order = {
   id: string;
@@ -25,16 +46,20 @@ export type Order = {
   paid_at: string | null;
   stamp_added: boolean;
   arrived_at?: string | null;
+  fulfillment?: "pickup" | "delivery";
+  delivery_fee_halalas?: number;
+  address?: DeliveryAddress | null;
   created_at: string;
 };
 
-export const CONFIRMED_STATUSES = ["paid", "free_confirmed", "preparing", "completed"];
+export const CONFIRMED_STATUSES = ["paid", "free_confirmed", "preparing", "out_for_delivery", "completed"];
 
 export const STATUS_LABELS: Record<string, string> = {
   pending_payment: "بانتظار الدفع",
   paid: "مدفوع",
   free_confirmed: "كوب مجاني",
   preparing: "قيد التحضير",
+  out_for_delivery: "بالطريق 🛵",
   completed: "جاهز / مكتمل",
   cancelled: "ملغي",
 };
@@ -62,11 +87,11 @@ export async function confirmPaymentForOrder(orderId: string, paymentId: string)
     return false;
   }
   if (ok === true) {
-    const { data: order } = await db.from("orders").select("order_number,customer_name,phone,total_halalas,is_free_cup,items,notes").eq("id", orderId).single();
+    const { data: order } = await db.from("orders").select("order_number,customer_name,phone,total_halalas,is_free_cup,items,notes,fulfillment,address").eq("id", orderId).single();
     if (order) {
       await notifyOwner(
-        `${order.is_free_cup ? "طلب كوب مجاني" : "طلب جديد مدفوع"} #${order.order_number}`,
-        `${orderLines(order.items, order.notes)}\n${order.customer_name} — ${order.phone} — ${(order.total_halalas / 100).toFixed(2)} ر.س`,
+        `${order.fulfillment === "delivery" ? "🛵 طلب توصيل" : "🏠 طلب استلام"}${order.is_free_cup ? " (كوب مجاني)" : ""} مدفوع #${order.order_number}`,
+        `${orderLines(order.items, order.notes)}\n${order.customer_name} — ${order.phone} — ${(order.total_halalas / 100).toFixed(2)} ر.س${deliveryLines(order.fulfillment, order.address)}`,
         `${SITE_URL}/admin/orders/${orderId}`,
       );
     }
