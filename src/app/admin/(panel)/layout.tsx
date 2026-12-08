@@ -20,6 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin">الرئيسية {count ? <span className="cart-count">{count}</span> : null}</Link>
           <Link href="/admin/orders">الطلبات</Link>
           <Link href="/admin/sales">المبيعات والتحليلات</Link>
+          <Link href="/admin/finance">الموازنة المالية</Link>
           <Link href="/admin/reviews">التقييمات {pendingReviews ? <span className="cart-count">{pendingReviews}</span> : null}</Link>
           <Link href="/admin/products">المنتجات</Link>
           <Link href="/admin/settings">الواجهة والنصوص</Link>

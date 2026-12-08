@@ -185,6 +185,18 @@ export async function toggleStoreAction(fd: FormData) {
   revalidatePath("/", "layout");
 }
 
+// ---------------- رسوم البوابة (للموازنة) ----------------
+export async function saveFeesAction(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  const pct = Number(fd.get("feePercent"));
+  const fixed = Number(fd.get("feeFixed"));
+  if (!(pct >= 0 && pct <= 20) || !(fixed >= 0 && fixed <= 20)) return;
+  const { data: current } = await supabase.from("site_settings").select("data").eq("id", 1).single();
+  const next = { ...mergeSettings(current?.data), feePercent: String(pct), feeFixed: String(fixed) };
+  await supabase.from("site_settings").update({ data: next, updated_at: new Date().toISOString() }).eq("id", 1);
+  revalidatePath("/admin/finance");
+}
+
 // ---------------- الطلبات والتنبيهات ----------------
 const STATUSES = ["paid", "preparing", "completed", "cancelled", "free_confirmed"] as const;
 

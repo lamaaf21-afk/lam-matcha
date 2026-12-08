@@ -8,6 +8,9 @@ export type SiteSettings = {
   storeOpen: boolean;
   /** الخصم: مخفي ومعطّل لين تفعّله صاحبة المتجر */
   promoActive: boolean;
+  /** رسوم بوابة الدفع (للموازنة فقط) */
+  feePercent: string;
+  feeFixed: string;
   promoPercent: string;
   promoTitle: string;
   promoText: string;
@@ -40,6 +43,8 @@ export type SiteSettings = {
 export const DEFAULT_SETTINGS: SiteSettings = {
   storeOpen: false,
   promoActive: false,
+  feePercent: "2.5",
+  feeFixed: "1",
   promoPercent: "15",
   promoTitle: "خصم خاص",
   promoText: "على كل المنيو — لفترة محدودة",
