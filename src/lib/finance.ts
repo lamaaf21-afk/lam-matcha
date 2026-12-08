@@ -26,6 +26,7 @@ export async function buildMonth(supabase: Awaited<ReturnType<typeof createSessi
     .from("orders")
     .select("total_halalas,payment_method,status,is_free_cup,paid_at,created_at")
     .in("status", [...PAID_STATUSES, "free_confirmed", "cancelled"])
+    .or("payment_method.is.null,payment_method.neq.test") // الطلبات التجريبية ما تنحسب
     .gte("created_at", r.startIso)
     .lt("created_at", r.endIso)
     .limit(20000);

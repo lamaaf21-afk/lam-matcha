@@ -26,6 +26,7 @@ export default async function SalesPage() {
     .from("orders")
     .select("id,total_halalas,items,is_free_cup,created_at")
     .in("status", CONFIRMED_STATUSES)
+    .or("payment_method.is.null,payment_method.neq.test") // الطلبات التجريبية ما تنحسب
     .gte("created_at", since)
     .order("created_at", { ascending: true })
     .limit(10000);

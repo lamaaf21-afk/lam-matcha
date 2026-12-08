@@ -89,15 +89,18 @@ export async function confirmPaymentForOrder(orderId: string, paymentId: string)
     console.error("confirm_order_payment", error.message);
     return false;
   }
-  if (ok === true) {
-    const { data: order } = await db.from("orders").select("order_number,customer_name,phone,total_halalas,is_free_cup,items,notes,fulfillment,address").eq("id", orderId).single();
-    if (order) {
-      await notifyOwner(
-        `${order.fulfillment === "delivery" ? "🛵 طلب توصيل" : "🏠 طلب استلام"}${order.is_free_cup ? " (كوب مجاني)" : ""} مدفوع #${order.order_number}`,
-        `${orderLines(order.items, order.notes)}\n${order.customer_name} — ${order.phone} — ${(order.total_halalas / 100).toFixed(2)} ر.س${deliveryLines(order.fulfillment, order.address)}`,
-        `${SITE_URL}/admin/orders/${orderId}`,
-      );
-    }
-  }
+  if (ok === true) await notifyPaidOrder(orderId);
   return true;
+}
+
+/** إشعار تيليجرام لطلب مدفوع (أو طلب تجريبي) */
+export async function notifyPaidOrder(orderId: string, tag = "") {
+  const db = createServiceClient();
+  const { data: order } = await db.from("orders").select("order_number,customer_name,phone,total_halalas,is_free_cup,items,notes,fulfillment,address").eq("id", orderId).single();
+  if (!order) return;
+  await notifyOwner(
+    `${tag}${order.fulfillment === "delivery" ? "🛵 طلب توصيل" : "🏠 طلب استلام"}${order.is_free_cup ? " (كوب مجاني)" : ""} مدفوع #${order.order_number}`,
+    `${orderLines(order.items, order.notes)}\n${order.customer_name} — ${order.phone} — ${(order.total_halalas / 100).toFixed(2)} ر.س${deliveryLines(order.fulfillment, order.address)}`,
+    `${SITE_URL}/admin/orders/${orderId}`,
+  );
 }
