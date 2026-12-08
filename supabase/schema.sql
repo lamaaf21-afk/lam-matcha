@@ -183,6 +183,17 @@ grant update (status, show_name) on public.reviews to authenticated;
 
 -- rate_limits: بدون أي سياسة = لا أحد يوصل له إلا الخادم (service role)
 
+-- صلاحيات صريحة (حتى لو المشروع أُنشئ بدون منح تلقائي) — RLS فوق تحدد الصفوف
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant select on public.products, public.site_settings to anon, authenticated;
+grant select, insert, update, delete on public.products to authenticated;
+grant select, update on public.site_settings to authenticated;
+grant select on public.admins, public.loyalty_cards, public.orders, public.notifications, public.reviews to authenticated;
+grant update on public.notifications to authenticated;
+grant delete on public.reviews to authenticated;
+
 -- المشرف يقدر يغيّر حالة الطلب فقط، مو المبالغ أو بيانات الدفع
 revoke update on public.orders from authenticated;
 grant update (status) on public.orders to authenticated;
