@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "./CartContext";
+import { MapPicker } from "./MapPicker";
 import { Price } from "./Price";
 
 import { resolveSelection, type OptionGroup } from "@/lib/options";
 import { applyPromo } from "@/lib/format";
 
-type Addr = { district: string; street: string; unit: string; shortAddress: string; driverNote: string; lat?: number; lng?: number };
-const EMPTY_ADDR: Addr = { district: "", street: "", unit: "", shortAddress: "", driverNote: "" };
+type Addr = { district: string; street: string; unit: string; shortAddress: string; driverNote: string; mapLink: string; lat?: number; lng?: number };
+const EMPTY_ADDR: Addr = { district: "", street: "", unit: "", shortAddress: "", driverNote: "", mapLink: "" };
 const ADDR_KEY = "lam-address-v1";
 
 type CatalogItem = { id: string; name: string; price: number; isDrink: boolean; options: OptionGroup[] };
@@ -74,7 +75,6 @@ export function CheckoutForm({
   const onlyOne = pickupEnabled !== deliveryEnabled ? (pickupEnabled ? "pickup" : "delivery") : null;
   const [mode, setMode] = useState<"pickup" | "delivery" | null>(onlyOne);
   const [addr, setAddr] = useState<Addr>(EMPTY_ADDR);
-  const [locState, setLocState] = useState<"idle" | "busy" | "ok" | "err">("idle");
   const formRef = useRef<HTMLDivElement>(null);
 
   // نعتمد أسعار الخادم دائماً، ونشيل أي منتج ما عاد متوفر
@@ -107,18 +107,6 @@ export function CheckoutForm({
     setAddr((a) => ({ ...a, [k]: v }));
   }
 
-  function useMyLocation() {
-    if (!navigator.geolocation) return setLocState("err");
-    setLocState("busy");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setAddr((a) => ({ ...a, lat: pos.coords.latitude, lng: pos.coords.longitude }));
-        setLocState("ok");
-      },
-      () => setLocState("err"),
-      { enableHighAccuracy: true, timeout: 15000 },
-    );
-  }
 
   useEffect(() => {
     if (demo) return;
@@ -169,7 +157,7 @@ export function CheckoutForm({
       return;
     }
     if (mode === "delivery") {
-      const { lat: _a, lng: _b, ...text } = addr;
+      const { lat: _a, lng: _b, mapLink: _c, ...text } = addr;
       try { localStorage.setItem(ADDR_KEY, JSON.stringify(text)); } catch {}
     }
     setBusy(true);
@@ -244,10 +232,11 @@ export function CheckoutForm({
               {mode === "pickup" && <p className="hint" style={{ margin: "8px 0 0" }}>موقع الاستلام يطلع لك بعد الدفع 📍</p>}
               {mode === "delivery" && (
                 <div className="fulfill-address">
-                  <button type="button" className={`loc-btn${locState === "ok" ? " is-ok" : ""}`} onClick={useMyLocation} disabled={locState === "busy"}>
-                    {locState === "busy" ? "نحدد موقعك…" : locState === "ok" ? "✓ تم تحديد موقعك" : "📍 استخدم موقعي الحالي"}
-                  </button>
-                  {locState === "err" && <p className="hint" style={{ margin: 0, color: "#8a1c1c" }}>ما قدرنا نحدد موقعك. اسمح للمتصفح بالموقع، أو اكتب العنوان بالتفصيل.</p>}
+                  <MapPicker value={addr} onChange={(p) => setAddr((a) => ({ ...a, ...p }))} />
+                  <div className="field">
+                    <label htmlFor="mapLink">أو الصق رابط الموقع (قوقل ماب أو واتساب)</label>
+                    <input id="mapLink" maxLength={300} dir="ltr" inputMode="url" value={addr.mapLink} onChange={(e) => setField("mapLink", e.target.value.trim())} placeholder="https://maps.app.goo.gl/..." />
+                  </div>
                   <div className="field">
                     <label htmlFor="district">الحي *</label>
                     <input id="district" required minLength={2} maxLength={60} value={addr.district} onChange={(e) => setField("district", e.target.value)} placeholder="مثال: حي النرجس" />

@@ -29,6 +29,13 @@ export const orderRequestSchema = z.object({
       unit: z.string().trim().max(40).optional().default(""),
       shortAddress: z.string().trim().max(12).optional().default(""),
       driverNote: z.string().trim().max(160).optional().default(""),
+      mapLink: z
+        .string()
+        .trim()
+        .max(300)
+        .refine((v) => v === "" || /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|wa\.me|maps\.apple\.com)\/?\S*$/i.test(v), "رابط الموقع لازم يكون من قوقل ماب أو واتساب")
+        .optional()
+        .default(""),
       lat: z.number().min(16, "موقعك برا نطاق التوصيل").max(33, "موقعك برا نطاق التوصيل").optional(),
       lng: z.number().min(34, "موقعك برا نطاق التوصيل").max(56, "موقعك برا نطاق التوصيل").optional(),
     })

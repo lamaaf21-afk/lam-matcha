@@ -12,13 +12,16 @@ export type DeliveryAddress = {
   unit?: string;
   shortAddress?: string;
   driverNote?: string;
+  mapLink?: string;
   lat?: number;
   lng?: number;
 };
 
 /** رابط خرائط قوقل لعنوان التوصيل */
 export function addressMapUrl(a: DeliveryAddress | null | undefined) {
-  if (!a || typeof a.lat !== "number" || typeof a.lng !== "number") return null;
+  if (!a) return null;
+  if (a.mapLink) return a.mapLink;
+  if (typeof a.lat !== "number" || typeof a.lng !== "number") return null;
   return `https://www.google.com/maps?q=${a.lat.toFixed(6)},${a.lng.toFixed(6)}`;
 }
 

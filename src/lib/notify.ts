@@ -65,7 +65,7 @@ export async function sendTelegramTest(): Promise<{ ok: boolean; error?: string 
   }
 }
 
-type Addr = { district?: string; street?: string; unit?: string; shortAddress?: string; driverNote?: string; lat?: number; lng?: number };
+type Addr = { district?: string; street?: string; unit?: string; shortAddress?: string; driverNote?: string; mapLink?: string; lat?: number; lng?: number };
 
 /** سطور العنوان ورابط الخريطة لطلبات التوصيل (فاضي للاستلام) */
 export function deliveryLines(fulfillment: unknown, address: unknown): string {
@@ -73,6 +73,7 @@ export function deliveryLines(fulfillment: unknown, address: unknown): string {
   const a = address as Addr;
   const lines = [`📍 ${[a.district, a.street, a.unit, a.shortAddress].filter(Boolean).join("، ")}`];
   if (a.driverNote) lines.push(`ملاحظة للمندوب: ${a.driverNote}`);
-  if (typeof a.lat === "number" && typeof a.lng === "number") lines.push(`🗺️ https://www.google.com/maps?q=${a.lat.toFixed(6)},${a.lng.toFixed(6)}`);
+  if (a.mapLink) lines.push(`🗺️ ${a.mapLink}`);
+  else if (typeof a.lat === "number" && typeof a.lng === "number") lines.push(`🗺️ https://www.google.com/maps?q=${a.lat.toFixed(6)},${a.lng.toFixed(6)}`);
   return "\n" + lines.join("\n");
 }
