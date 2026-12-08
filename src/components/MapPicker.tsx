@@ -16,7 +16,7 @@ export function MapPicker({
 }: {
   value: { lat?: number; lng?: number };
   onChange: (pos: { lat: number; lng: number }) => void;
-  zone: { name: string; lat: number; lng: number; radiusKm: number; tiers: { radiusKm: number; fee: number }[] };
+  zone: { name: string; lat: number; lng: number; circles: { lat: number; lng: number; radiusKm: number; fee: number }[] };
   outside: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -32,9 +32,10 @@ export function MapPicker({
       if (!alive || !box.current || map.current) return;
       const start: [number, number] = typeof value.lat === "number" && typeof value.lng === "number" ? [value.lat, value.lng] : [zone.lat, zone.lng];
       const m = L.map(box.current, { zoomControl: true, attributionControl: true }).setView(start, typeof value.lat === "number" ? 16 : 12);
-      // حدود منطقة التوصيل
-      // العميل يشوف حد التوصيل بس (الدوائر والأسعار الداخلية تظهر لك في لوحة التحكم فقط)
-      L.circle([zone.lat, zone.lng], { radius: zone.radiusKm * 1000, color: "#6f9a2f", weight: 2, fillOpacity: 0.06, interactive: false }).addTo(m);
+      // حدود منطقة التوصيل: كل الدوائر بلون واحد وبدون أسعار (الأسعار تظهر لصاحبة المتجر بس)
+      for (const c of zone.circles) {
+        L.circle([c.lat, c.lng], { radius: c.radiusKm * 1000, color: "#6f9a2f", weight: 2, opacity: 0.7, fillOpacity: 0.05, interactive: false }).addTo(m);
+      }
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',

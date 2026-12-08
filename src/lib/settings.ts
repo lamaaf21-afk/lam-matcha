@@ -55,6 +55,8 @@ export type SiteSettings = {
   deliveryNearFee: string;
   deliveryMidRadiusKm: string;
   deliveryFarFee: string;
+  /** دوائر التوصيل، كل وحدة "lat,lng,radiusKm,feeRiyal". فاضية = نستخدم الدوائر القديمة حول الوسط */
+  deliveryCircles: string[];
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -77,6 +79,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   deliveryNearFee: "10",
   deliveryMidRadiusKm: "8",
   deliveryFarFee: "20",
+  deliveryCircles: [],
   prepNote: "إذا كان فيه زحمة طلبات ممكن يتأخر شوي، وبنحاول نخلصه لك بأسرع وقت 💚",
   openLabel: "مفتوح الآن",
   closedLabel: "مغلق حالياً",
@@ -151,13 +154,13 @@ export function stampImageFor(settings: SiteSettings, count: number): string {
   return settings.stampImages[c] || `/stamps/stamp-${c}.webp`;
 }
 
-export type DeliveryTier = { radiusKm: number; fee: number };
+export type DeliveryCircle = { lat: number; lng: number; radiusKm: number; /** بالهللة */ fee: number };
 export type DeliveryZone = {
-  name: string; lat: number; lng: number;
-  /** حد التوصيل الخارجي */
-  radiusKm: number;
-  /** من الأقرب للأبعد، والرسوم بالهللة. آخر دائرة = radiusKm */
-  tiers: DeliveryTier[];
+  name: string;
+  /** مكان بداية الخريطة */
+  lat: number;
+  lng: number;
+  circles: DeliveryCircle[];
 };
 
 function riyalToHalalas(v: string, fallback: number) {
@@ -170,22 +173,35 @@ function km(v: string, fallback: number) {
   return Number.isFinite(n) && n > 0 && n <= 100 ? n : fallback;
 }
 
+const inSaudi = (lat: number, lng: number) =>
+  Number.isFinite(lat) && Number.isFinite(lng) && lat > 16 && lat < 33 && lng > 34 && lng < 56;
+
+/** "lat,lng,radiusKm,feeRiyal" → دائرة، أو null لو غلط */
+export function parseCircle(v: string): DeliveryCircle | null {
+  const [lat, lng, r, fee] = v.split(",").map((x) => Number(x.trim()));
+  if (!inSaudi(lat, lng)) return null;
+  if (!(Number.isFinite(r) && r >= 0.3 && r <= 40)) return null;
+  if (!(Number.isFinite(fee) && fee >= 0 && fee <= 200)) return null;
+  return { lat, lng, radiusKm: r, fee: Math.round(fee * 100) };
+}
+
 export function deliveryZone(s: SiteSettings): DeliveryZone {
-  const [lat, lng] = s.deliveryCenter.split(",").map((x) => Number(x.trim()));
-  const ok = Number.isFinite(lat) && Number.isFinite(lng) && lat > 16 && lat < 33 && lng > 34 && lng < 56;
-  const outer = km(s.deliveryRadiusKm, 12);
-  const mid = Math.min(km(s.deliveryMidRadiusKm, 8), outer);
-  const near = Math.min(km(s.deliveryNearRadiusKm, 4), mid);
-  const tiers: DeliveryTier[] = [
-    { radiusKm: near, fee: riyalToHalalas(s.deliveryNearFee, 1000) },
-    { radiusKm: mid, fee: riyalToHalalas(s.deliveryFee, 1500) },
-    { radiusKm: outer, fee: riyalToHalalas(s.deliveryFarFee, 2000) },
-  ];
-  return {
-    name: s.deliveryAreaName || "منطقة التوصيل",
-    lat: ok ? lat : 26.0844,
-    lng: ok ? lng : 43.9935,
-    radiusKm: outer,
-    tiers,
-  };
+  const [lat0, lng0] = s.deliveryCenter.split(",").map((x) => Number(x.trim()));
+  const ok = inSaudi(lat0, lng0);
+  const lat = ok ? lat0 : 26.0844;
+  const lng = ok ? lng0 : 43.9935;
+  let circles = s.deliveryCircles.map(parseCircle).filter((c): c is DeliveryCircle => c !== null);
+  if (circles.length === 0) {
+    // الإعداد القديم: ثلاث دوائر حول نفس الوسط
+    const outer = km(s.deliveryRadiusKm, 12);
+    const mid = Math.min(km(s.deliveryMidRadiusKm, 8), outer);
+    const near = Math.min(km(s.deliveryNearRadiusKm, 4), mid);
+    circles = [
+      { lat, lng, radiusKm: near, fee: riyalToHalalas(s.deliveryNearFee, 1000) },
+      { lat, lng, radiusKm: mid, fee: riyalToHalalas(s.deliveryFee, 1500) },
+      { lat, lng, radiusKm: outer, fee: riyalToHalalas(s.deliveryFarFee, 2000) },
+    ];
+  }
+  const biggest = circles.reduce((a, b) => (b.radiusKm > a.radiusKm ? b : a), circles[0]);
+  return { name: s.deliveryAreaName || "منطقة التوصيل", lat: biggest.lat, lng: biggest.lng, circles };
 }

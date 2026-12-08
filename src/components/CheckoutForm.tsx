@@ -62,7 +62,7 @@ export function CheckoutForm({
   promo: number;
   pickupEnabled: boolean;
   deliveryEnabled: boolean;
-  zone: { name: string; lat: number; lng: number; radiusKm: number; tiers: { radiusKm: number; fee: number }[] };
+  zone: { name: string; lat: number; lng: number; circles: { lat: number; lng: number; radiusKm: number; fee: number }[] };
 }) {
   const router = useRouter();
   const { lines, setQty } = useCart();

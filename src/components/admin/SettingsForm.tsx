@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { saveSettingsAction } from "@/app/admin/actions";
-import type { SiteSettings } from "@/lib/settings";
+import type { DeliveryZone, SiteSettings } from "@/lib/settings";
 import { ZoneEditor } from "./ZoneEditor";
 
 function Field({ label, name, value, area, hint, dir }: { label: string; name: string; value: string; area?: boolean; hint?: string; dir?: string }) {
@@ -15,7 +15,7 @@ function Field({ label, name, value, area, hint, dir }: { label: string; name: s
   );
 }
 
-export function SettingsForm({ settings: s, stampPreviews, pickup }: { settings: SiteSettings; stampPreviews: string[]; pickup: { mapUrl: string; note: string; ready: boolean } }) {
+export function SettingsForm({ settings: s, stampPreviews, pickup, zone }: { settings: SiteSettings; zone: DeliveryZone; stampPreviews: string[]; pickup: { mapUrl: string; note: string; ready: boolean } }) {
   const [state, action, pending] = useActionState(saveSettingsAction, undefined);
   return (
     <form action={action} className="settings-form">
@@ -56,14 +56,7 @@ export function SettingsForm({ settings: s, stampPreviews, pickup }: { settings:
         <h3 style={{ margin: "16px 0 4px" }}>نطاق التوصيل ورسومه</h3>
         <p className="hint" style={{ marginTop: 0 }}>العميل يشوف الدوائر في صفحة الدفع، والرسوم تنحسب لحالها من مكان الدبوس. لا تنسين تضغطين حفظ.</p>
         <Field label="اسم المنطقة (يظهر للعميل)" name="deliveryAreaName" value={s.deliveryAreaName} />
-        <ZoneEditor
-          center={s.deliveryCenter}
-          tiers={[
-            { radiusKm: s.deliveryNearRadiusKm, fee: s.deliveryNearFee },
-            { radiusKm: s.deliveryMidRadiusKm, fee: s.deliveryFee },
-            { radiusKm: s.deliveryRadiusKm, fee: s.deliveryFarFee },
-          ]}
-        />
+        <ZoneEditor circles={zone.circles} />
         <h3 style={{ margin: "16px 0 4px" }}>موقع البيت للاستلام 🔒</h3>
         <p className="hint" style={{ marginTop: 0 }}>ما يظهر لأحد في الموقع. يظهر بس للعميل اللي دفع واختار استلام، في صفحة طلبه.</p>
         {!pickup.ready && <div className="alert" style={{ marginBottom: 12 }}>شغّلي ملف SQL التوصيل (004) في Supabase أول عشان ينحفظ الموقع.</div>}

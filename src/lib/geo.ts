@@ -8,25 +8,29 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-export function insideZone(p: { lat?: number; lng?: number }, z: { lat: number; lng: number; radiusKm: number }) {
-  if (typeof p.lat !== "number" || typeof p.lng !== "number") return false;
-  return distanceKm(p as { lat: number; lng: number }, z) <= z.radiusKm;
+type Circle = { lat: number; lng: number; radiusKm: number; fee: number };
+
+/** الدوائر اللي فيها النقطة، من الأصغر للأكبر */
+function circlesAt(p: { lat?: number; lng?: number }, z: { circles: Circle[] }) {
+  if (typeof p.lat !== "number" || typeof p.lng !== "number") return [];
+  const pt = { lat: p.lat, lng: p.lng };
+  return z.circles.filter((c) => distanceKm(pt, c) <= c.radiusKm).sort((a, b) => a.radiusKm - b.radiusKm);
 }
 
-/** رسوم التوصيل حسب أي دائرة يطيح فيها الدبوس (الأقرب أولاً) */
-export function deliveryFeeFor(
-  p: { lat?: number; lng?: number },
-  z: { lat: number; lng: number; tiers: { radiusKm: number; fee: number }[] },
-) {
-  const fallback = z.tiers[0]?.fee ?? 0;
-  if (typeof p.lat !== "number" || typeof p.lng !== "number") return fallback;
-  const d = distanceKm(p as { lat: number; lng: number }, z);
-  for (const t of z.tiers) if (d <= t.radiusKm) return t.fee;
-  return z.tiers[z.tiers.length - 1]?.fee ?? fallback;
+/** هل الدبوس داخل أي دائرة توصيل؟ */
+export function insideZone(p: { lat?: number; lng?: number }, z: { circles: Circle[] }) {
+  return circlesAt(p, z).length > 0;
+}
+
+/** رسوم التوصيل = رسوم أصغر دائرة فيها الدبوس (لو الدوائر متداخلة) */
+export function deliveryFeeFor(p: { lat?: number; lng?: number }, z: { circles: Circle[] }) {
+  const hit = circlesAt(p, z)[0];
+  if (hit) return hit.fee;
+  return Math.min(...z.circles.map((c) => c.fee));
 }
 
 /** أقل وأعلى رسوم توصيل */
-export function feeRange(z: { tiers: { fee: number }[] }) {
-  const fees = z.tiers.map((t) => t.fee);
+export function feeRange(z: { circles: { fee: number }[] }) {
+  const fees = z.circles.map((c) => c.fee);
   return { min: Math.min(...fees), max: Math.max(...fees) };
 }
