@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="admin">
       <aside className="admin-nav">
-        <Link href="/admin" className="admin-brand"><img src="/brand/logo-wide.png" alt="LAM MATCHA" /></Link>
+        <Link href="/admin" className="admin-brand"><img src="/brand/logo-wide-v2.png" alt="LAM MATCHA" /></Link>
         <nav>
           <Link href="/admin">الرئيسية {count ? <span className="cart-count">{count}</span> : null}</Link>
           <Link href="/admin/orders">الطلبات</Link>
