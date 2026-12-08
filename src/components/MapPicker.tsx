@@ -65,7 +65,7 @@ export function MapPicker({
   const picked = typeof value.lat === "number";
   return (
     <div className="map-picker">
-      <p className="hint" style={{ margin: 0 }}>حرّك الخريطة لين يصير الدبوس على مكان التوصيل بالضبط (لك أو لغيرك)</p>
+      <p className="hint" style={{ margin: 0 }}>حدد مكان الدبوس عند الباب بالضبط</p>
       <div className="map-wrap">
         <div ref={box} className="map-box" />
         <span className="map-pin" aria-hidden>📍</span>
