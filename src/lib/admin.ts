@@ -14,16 +14,3 @@ export async function requireAdmin() {
   return { supabase, user };
 }
 
-/** هل اللي يطلب الحين مشرف مسجّل دخول؟ (بدون تحويل) */
-export async function isAdminSession(): Promise<boolean> {
-  if (!isSupabaseConfigured) return false;
-  try {
-    const supabase = await createSessionClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return false;
-    const { data } = await supabase.rpc("is_admin");
-    return data === true;
-  } catch {
-    return false;
-  }
-}

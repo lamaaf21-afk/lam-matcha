@@ -9,8 +9,6 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { orderRequestSchema } from "@/lib/validation";
 import { parseGroups, resolveSelection, selectionKey } from "@/lib/options";
 import { SITE_URL } from "@/lib/env";
-import { isAdminSession } from "@/lib/admin";
-import { notifyPaidOrder } from "@/lib/orders";
 import { activePromoPercent, deliveryZone, getSettings } from "@/lib/settings";
 import { deliveryFeeFor, insideZone } from "@/lib/geo";
 import { applyPromo } from "@/lib/format";
@@ -24,10 +22,7 @@ export async function POST(req: Request) {
 
   const settings = await getSettings();
   const promo = activePromoPercent(settings);
-  // 🧪 وضع التجربة: لين ما يتفعل ميسر، المشرفة (وهي داخلة لوحة التحكم) تقدر تأكد طلب بدون دفع.
-  // يقفل لحاله أول ما تنحط مفاتيح ميسر.
-  const testMode = !isPaymentConfigured && (await isAdminSession());
-  if (!settings.storeOpen && !testMode) return jsonError("المتجر مغلق حالياً، ما نستقبل طلبات الحين.", 423);
+  if (!settings.storeOpen) return jsonError("المتجر مغلق حالياً، ما نستقبل طلبات الحين.", 423);
 
   let body: unknown;
   try {
@@ -87,7 +82,7 @@ export async function POST(req: Request) {
     isFreeCup = true;
   }
   const total = subtotal - discount + deliveryFee;
-  if (total > 0 && !isPaymentConfigured && !testMode) return jsonError("الدفع غير مفعّل بعد.", 503);
+  if (total > 0 && !isPaymentConfigured) return jsonError("الدفع غير مفعّل بعد.", 503);
   if (total > 0 && total < 100) return jsonError("أقل مبلغ للدفع ١ ريال.");
 
   const card = await getOrCreateCard(name, phone);
@@ -117,18 +112,6 @@ export async function POST(req: Request) {
     const { data: ok } = await db.rpc("confirm_free_order", { p_order: order.id });
     if (ok !== true) return jsonError("ما قدرنا نأكد الكوب المجاني.", 409);
     await notifyOwner(`${fulfillment === "delivery" ? "🛵 توصيل" : "🏠 استلام"} — طلب كوب مجاني #${order.order_number}`, `${orderLines(orderItems, notes)}\n${name} — ${phone} يطلب كوبه المجاني${deliveryLines(fulfillment, cleanAddress)}`, `${SITE_URL}/admin/orders/${order.id}`);
-    return NextResponse.json({ orderId: order.id, requiresPayment: false }, { headers: { "Cache-Control": "no-store" } });
-  }
-
-  if (testMode) {
-    const { data: ok } = await db.rpc("confirm_order_payment", {
-      p_order: order.id,
-      p_payment_id: `TEST-${order.order_number}`,
-      p_amount: order.total_halalas,
-      p_method: "test",
-    });
-    if (ok !== true) return jsonError("ما قدرنا نأكد الطلب التجريبي.", 409);
-    await notifyPaidOrder(order.id, "🧪 تجريبي — ");
     return NextResponse.json({ orderId: order.id, requiresPayment: false }, { headers: { "Cache-Control": "no-store" } });
   }
 

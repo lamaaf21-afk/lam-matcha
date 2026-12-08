@@ -45,7 +45,6 @@ export function CheckoutForm({
   catalog,
   demo,
   paymentReady,
-  testMode = false,
   publishableKey,
   storeOpen,
   closedLabel,
@@ -57,7 +56,6 @@ export function CheckoutForm({
   catalog: CatalogItem[];
   demo: boolean;
   paymentReady: boolean;
-  testMode?: boolean;
   publishableKey: string;
   storeOpen: boolean;
   closedLabel: string;
@@ -302,13 +300,6 @@ export function CheckoutForm({
               <div className="alert">{closedLabel} — ما نستقبل طلبات الحين. ارجع لنا قريب 💚</div>
             ) : demo ? (
               <div className="alert">الموقع في وضع العرض. الطلبات تشتغل بعد ربط قاعدة البيانات وبوابة الدفع.</div>
-            ) : testMode && total > 0 ? (
-              <>
-                <div className="alert" style={{ marginBottom: 10 }}>🧪 وضع التجربة (يظهر لك انتِ بس لأنك داخلة لوحة التحكم): الطلب يتأكد بدون دفع.</div>
-                <button className="btn btn-block" disabled={busy}>
-                  {busy ? "لحظة…" : <>🧪 أكّدي طلب تجريبي · <Price halalas={total} /></>}
-                </button>
-              </>
             ) : !paymentReady && total > 0 ? (
               <div className="alert">الدفع غير مفعّل بعد.</div>
             ) : (
