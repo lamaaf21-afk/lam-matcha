@@ -181,7 +181,7 @@ export function CheckoutForm({
           items: priced.map((l) => ({ id: l.id, qty: l.qty, options: l.options })),
           freeCupKey: freeLine?.key ?? null,
           fulfillment: mode,
-          address: mode === "delivery" ? addr : null,
+          address: mode === "delivery" ? { ...addr, shortAddress: "" } : null,
         }),
       });
       const data = await res.json();
@@ -253,15 +253,9 @@ export function CheckoutForm({
                     <label htmlFor="street">الشارع أو وصف المكان *</label>
                     <input id="street" required minLength={3} maxLength={160} value={addr.street} onChange={(e) => setField("street", e.target.value)} placeholder="فيلا بيضاء جنب المسجد…" />
                   </div>
-                  <div className="grid-2">
-                    <div className="field">
-                      <label htmlFor="unit">رقم البيت أو الشقة</label>
-                      <input id="unit" maxLength={40} value={addr.unit} onChange={(e) => setField("unit", e.target.value)} />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="shortAddress">العنوان الوطني المختصر</label>
-                      <input id="shortAddress" maxLength={12} dir="ltr" value={addr.shortAddress} onChange={(e) => setField("shortAddress", e.target.value.toUpperCase())} placeholder="RRRD2929" />
-                    </div>
+                  <div className="field">
+                    <label htmlFor="unit">رقم البيت أو الشقة</label>
+                    <input id="unit" maxLength={40} value={addr.unit} onChange={(e) => setField("unit", e.target.value)} />
                   </div>
                   <div className="field">
                     <label htmlFor="driverNote">ملاحظة للمندوب</label>
