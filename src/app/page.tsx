@@ -35,7 +35,7 @@ export default async function Home() {
                 )}
               </h1>
               <p className="hero-slogan latin">{settings.slogan}</p>
-              <p className="hero-sub">{settings.heroSubtitle}</p>
+              {settings.heroSubtitle && <p className="hero-sub">{settings.heroSubtitle}</p>}
               <div className="hero-actions">
                 <Link href="#menu" className="btn">{settings.heroCta}</Link>
                 <Link href="#loyalty" className="btn btn-light">بطاقة الولاء</Link>
@@ -139,7 +139,7 @@ export default async function Home() {
             <div>
               <div className="section-kicker latin">OUR STORY</div>
               <h2 className="section-title display">{settings.storyTitle}</h2>
-              <p>{settings.storyText}</p>
+              {settings.storyText && <p>{settings.storyText}</p>}
               <img src="/brand/mascot-wave.png" alt="" style={{ width: 110, marginTop: 12 }} />
             </div>
           </section>
