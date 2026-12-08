@@ -1,0 +1,106 @@
+import { NextResponse } from "next/server";
+import { getCurrentCard, getOrCreateCard } from "@/lib/card";
+import { isPaymentConfigured, isSupabaseConfigured } from "@/lib/env";
+import { isSameOrigin, jsonError } from "@/lib/http";
+import { notifyOwner } from "@/lib/notify";
+import type { OrderItem } from "@/lib/orders";
+import { rateLimit } from "@/lib/ratelimit";
+import { createServiceClient } from "@/lib/supabase/server";
+import { orderRequestSchema } from "@/lib/validation";
+import { parseGroups, resolveSelection, selectionKey } from "@/lib/options";
+import { SITE_URL } from "@/lib/env";
+import { activePromoPercent, getSettings } from "@/lib/settings";
+import { applyPromo } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(req: Request) {
+  if (!isSupabaseConfigured) return jsonError("المتجر في وضع العرض حالياً، الطلبات غير مفعّلة بعد.", 503);
+  if (!isSameOrigin(req)) return jsonError("طلب غير مسموح", 403);
+  if (!(await rateLimit("orders", 10, 600))) return jsonError("محاولات كثيرة، حاول بعد شوي.", 429);
+
+  const settings = await getSettings();
+  const promo = activePromoPercent(settings);
+  if (!settings.storeOpen) return jsonError("المتجر مغلق حالياً، ما نستقبل طلبات الحين.", 423);
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return jsonError("بيانات غير صالحة");
+  }
+  const parsed = orderRequestSchema.safeParse(body);
+  if (!parsed.success) return jsonError(parsed.error.issues[0]?.message ?? "بيانات غير صالحة");
+  const { name, phone, notes, items, freeCupKey } = parsed.data;
+
+  // الأسعار والخيارات تُحسب من قاعدة البيانات فقط — ما نثق بأي سعر يجي من المتصفح
+  const db = createServiceClient();
+  const ids = [...new Set(items.map((i) => i.id))];
+  const { data: products, error } = await db
+    .from("products")
+    .select("id,name,price_halalas,is_drink,options")
+    .in("id", ids)
+    .eq("active", true);
+  if (error) return jsonError("صار خطأ، حاول مرة ثانية", 500);
+  if (!products || products.length !== ids.length) return jsonError("بعض المنتجات غير متوفرة، حدّث السلة.");
+  const byId = new Map(products.map((p) => [p.id, p]));
+
+  const lines = new Map<string, OrderItem & { is_drink: boolean }>();
+  for (const it of items) {
+    const p = byId.get(it.id)!;
+    const r = resolveSelection(parseGroups(p.options), it.options);
+    if (!r.ok) return jsonError(`${p.name}: ${r.error}`);
+    const key = selectionKey(p.id, it.options);
+    const prev = lines.get(key);
+    if (prev) prev.qty = Math.min(20, prev.qty + it.qty);
+    else lines.set(key, { product_id: p.id, name: p.name, unit_halalas: applyPromo(p.price_halalas + r.extra, promo), qty: it.qty, options: r.picked, is_drink: p.is_drink });
+  }
+  const orderItems: OrderItem[] = [...lines.values()].map(({ is_drink: _d, ...rest }) => rest);
+  const subtotal = orderItems.reduce((s, i) => s + i.unit_halalas * i.qty, 0);
+
+  let discount = 0;
+  let isFreeCup = false;
+  if (freeCupKey) {
+    const card = await getCurrentCard();
+    if (!card || card.stamps < 6) return jsonError("بطاقتك ما فيها ٦ أختام بعد.");
+    const line = lines.get(freeCupKey);
+    if (!line || !line.is_drink) return jsonError("الكوب المجاني لازم يكون مشروب من السلة.");
+    discount = line.unit_halalas;
+    isFreeCup = true;
+  }
+  const total = subtotal - discount;
+  if (total > 0 && !isPaymentConfigured) return jsonError("الدفع غير مفعّل بعد.", 503);
+  if (total > 0 && total < 100) return jsonError("أقل مبلغ للدفع ١ ريال.");
+
+  const card = await getOrCreateCard(name, phone);
+
+  const { data: order, error: insErr } = await db
+    .from("orders")
+    .insert({
+      card_id: card.id,
+      customer_name: name,
+      phone,
+      notes: notes || null,
+      items: orderItems,
+      subtotal_halalas: subtotal,
+      discount_halalas: discount,
+      total_halalas: total,
+      is_free_cup: isFreeCup,
+      promo_percent: promo,
+    })
+    .select("id,order_number,total_halalas")
+    .single();
+  if (insErr || !order) return jsonError("ما قدرنا ننشئ الطلب، حاول مرة ثانية", 500);
+
+  if (total === 0) {
+    const { data: ok } = await db.rpc("confirm_free_order", { p_order: order.id });
+    if (ok !== true) return jsonError("ما قدرنا نأكد الكوب المجاني.", 409);
+    await notifyOwner(`طلب كوب مجاني #${order.order_number}`, `${name} — ${phone} يطلب كوبه المجاني`, `${SITE_URL}/admin/orders/${order.id}`);
+    return NextResponse.json({ orderId: order.id, requiresPayment: false }, { headers: { "Cache-Control": "no-store" } });
+  }
+
+  return NextResponse.json(
+    { orderId: order.id, orderNumber: order.order_number, total: order.total_halalas, requiresPayment: true },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}

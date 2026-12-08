@@ -1,0 +1,119 @@
+import "server-only";
+import { cache } from "react";
+import { isSupabaseConfigured } from "@/lib/env";
+import { createServiceClient } from "@/lib/supabase/server";
+
+export type SiteSettings = {
+  /** حالة استقبال الطلبات — تتحكم فيها صاحبة المتجر من لوحة التحكم */
+  storeOpen: boolean;
+  /** الخصم: مخفي ومعطّل لين تفعّله صاحبة المتجر */
+  promoActive: boolean;
+  promoPercent: string;
+  promoTitle: string;
+  promoText: string;
+  promoEndsAt: string;
+  openLabel: string;
+  closedLabel: string;
+  announcement: string;
+  heroEyebrow: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroCta: string;
+  heroImage: string;
+  slogan: string;
+  marquee: string[];
+  menuTitle: string;
+  storyTitle: string;
+  storyText: string;
+  loyaltyTitle: string;
+  loyaltyText: string;
+  instagram: string;
+  tiktok: string;
+  whatsapp: string;
+  colorPrimary: string;
+  colorBackground: string;
+  colorAccent: string;
+  /** صور بطاقة الختم من 0 إلى 6 (اختياري — لو فاضية تُستخدم الصور الافتراضية) */
+  stampImages: string[];
+};
+
+export const DEFAULT_SETTINGS: SiteSettings = {
+  storeOpen: false,
+  promoActive: false,
+  promoPercent: "15",
+  promoTitle: "خصم خاص",
+  promoText: "على كل المنيو — لفترة محدودة",
+  promoEndsAt: "",
+  openLabel: "مفتوح الآن",
+  closedLabel: "مغلق حالياً",
+  announcement: "المشروب السابع علينا 💚 اجمع ٦ أختام واحصل على كوبك المجاني",
+  heroEyebrow: "LAM MATCHA",
+  heroTitle: "رشفة\nسعادة",
+  heroSubtitle: "ماتشا ياباني فاخر، مخفوق بحب في كل كوب. اطلب الحين واستلم طلبك طازج.",
+  heroCta: "اطلب الحين",
+  heroImage: "",
+  slogan: "SIP OF HAPPINESS",
+  marquee: ["SIP OF HAPPINESS", "رشفة سعادة", "CEREMONIAL GRADE", "ماتشا طازجة", "MADE WITH LOVE"],
+  menuTitle: "المنيو",
+  storyTitle: "قصتنا",
+  storyText:
+    "لام ماتشا بدأت من حب بسيط لكوب ماتشا مضبوط. نختار أوراقنا بعناية، ونخفقها طازجة لكل طلب، عشان كل رشفة تكون لحظة سعادة صغيرة في يومك.",
+  loyaltyTitle: "المشروب السابع مجاناً",
+  loyaltyText: "مع كل طلب تضيف ختم على بطاقتك. كمّل ٦ أختام والكوب السابع علينا.",
+  instagram: "",
+  tiktok: "",
+  whatsapp: "",
+  colorPrimary: "#6f9a2f",
+  colorBackground: "#fdebfb",
+  colorAccent: "#2f5d3a",
+  stampImages: [],
+};
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+export function mergeSettings(raw: unknown): SiteSettings {
+  const data = (raw && typeof raw === "object" ? raw : {}) as Partial<SiteSettings>;
+  const s = { ...DEFAULT_SETTINGS };
+  for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof SiteSettings)[]) {
+    const v = data[key];
+    if (v === undefined || v === null) continue;
+    if (Array.isArray(DEFAULT_SETTINGS[key])) {
+      if (Array.isArray(v)) (s as Record<string, unknown>)[key] = v.filter((x) => typeof x === "string");
+    } else if (typeof DEFAULT_SETTINGS[key] === "boolean") {
+      if (typeof v === "boolean") (s as Record<string, unknown>)[key] = v;
+    } else if (typeof v === "string") {
+      (s as Record<string, unknown>)[key] = v;
+    }
+  }
+  for (const k of ["colorPrimary", "colorBackground", "colorAccent"] as const) {
+    if (!HEX.test(s[k])) s[k] = DEFAULT_SETTINGS[k];
+  }
+  return s;
+}
+
+export const getSettings = cache(async (): Promise<SiteSettings> => {
+  if (!isSupabaseConfigured) return DEFAULT_SETTINGS;
+  try {
+    const { data } = await createServiceClient().from("site_settings").select("data").eq("id", 1).single();
+    return mergeSettings(data?.data);
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+});
+
+/** نسبة الخصم الفعّالة الحين (0 = ما فيه خصم) */
+export function activePromoPercent(s: SiteSettings, now = Date.now()): number {
+  if (!s.promoActive) return 0;
+  const p = Math.floor(Number(s.promoPercent));
+  if (!Number.isFinite(p) || p < 1 || p > 90) return 0;
+  if (s.promoEndsAt) {
+    const end = Date.parse(`${s.promoEndsAt}T23:59:59+03:00`);
+    if (Number.isFinite(end) && now > end) return 0;
+  }
+  return p;
+}
+
+export function stampImageFor(settings: SiteSettings, count: number): string {
+  const c = Math.max(0, Math.min(6, count));
+  return settings.stampImages[c] || `/stamps/stamp-${c}.webp`;
+}
