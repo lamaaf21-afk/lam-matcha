@@ -199,14 +199,15 @@ button { font-family: inherit; }
 
 /* ---------- Story ---------- */
 .story { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: center; background: var(--pink); border-top: var(--line); }
-.story-art { position: relative; aspect-ratio: 1.15; display: grid; place-items: center; }
-.story-art .burst { color: #fff; }
-.story-art img { position: relative; width: 78%; }
+.story-art { position: relative; aspect-ratio: 1; display: grid; place-items: center; max-width: 560px; width: 100%; justify-self: center; }
+.story-art .burst { color: #fff; inset: 3%; width: 94%; height: 94%; }
+.story-art img { position: relative; height: 64%; width: auto; max-width: 64%; object-fit: contain; }
 .story p { font-size: 18px; max-width: 52ch; }
 
 /* ---------- Footer ---------- */
 .footer { background: var(--forest); color: var(--cream); padding: 40px clamp(20px, 4vw, 56px); display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; border-top: var(--line); }
 .footer img { height: 70px; width: auto; background: var(--pink); border-radius: 16px; padding: 6px 10px; }
+.footer img.footer-mark { height: 84px; background: none; border-radius: 0; padding: 0; opacity: .95; }
 .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
 .footer-links a { color: var(--cream); text-decoration: none; font-weight: 600; }
 .footer small { opacity: .75; }

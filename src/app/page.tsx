@@ -134,7 +134,7 @@ export default async function Home() {
           <section className="section story" id="story">
             <div className="story-art">
               <Burst className="burst" points={30} />
-              <img src="/brand/logo.png" alt="شعار لام ماتشا" style={{ width: "52%" }} />
+              <img src="/brand/logo.png" alt="شعار لام ماتشا" />
             </div>
             <div>
               <div className="section-kicker latin">OUR STORY</div>
@@ -145,7 +145,7 @@ export default async function Home() {
           </section>
 
           <footer className="footer">
-            <img src="/brand/logo-wide.png" alt="LAM MATCHA" />
+            <img className="footer-mark" src="/brand/logo-mark-cream.png" alt="LAM MATCHA" />
             <div className="footer-links">
               {safeUrl(settings.instagram) && <a href={safeUrl(settings.instagram)} target="_blank" rel="noopener noreferrer">إنستقرام</a>}
               {safeUrl(settings.tiktok) && <a href={safeUrl(settings.tiktok)} target="_blank" rel="noopener noreferrer">تيك توك</a>}
