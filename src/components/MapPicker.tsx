@@ -3,6 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
+import { distanceKm } from "@/lib/geo";
 
 /** ألوان دوائر الرسوم: قريب، وسط، بعيد */
 export const TIER_COLORS = ["#6f9a2f", "#d9b304", "#d96a04"];
@@ -33,7 +34,11 @@ export function MapPicker({
       const start: [number, number] = typeof value.lat === "number" && typeof value.lng === "number" ? [value.lat, value.lng] : [zone.lat, zone.lng];
       const m = L.map(box.current, { zoomControl: true, attributionControl: true }).setView(start, typeof value.lat === "number" ? 16 : 12);
       // حدود منطقة التوصيل: كل الدوائر بلون واحد وبدون أسعار (الأسعار تظهر لصاحبة المتجر بس)
-      for (const c of zone.circles) {
+      // نخفي الدوائر اللي داخل دائرة أكبر منها، ونخلي الحد الخارجي بس
+      const outer = zone.circles.filter(
+        (c, i) => !zone.circles.some((o, j) => j !== i && o.radiusKm >= c.radiusKm && distanceKm(c, o) + c.radiusKm <= o.radiusKm + 0.01 && (o.radiusKm > c.radiusKm || j < i)),
+      );
+      for (const c of outer) {
         L.circle([c.lat, c.lng], { radius: c.radiusKm * 1000, color: "#6f9a2f", weight: 2, opacity: 0.7, fillOpacity: 0.05, interactive: false }).addTo(m);
       }
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
