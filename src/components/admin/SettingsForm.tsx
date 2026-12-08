@@ -42,6 +42,15 @@ export function SettingsForm({ settings: s, stampPreviews }: { settings: SiteSet
       </section>
 
       <section className="panel">
+        <h2 className="display">صفحة الطلب (بعد الدفع)</h2>
+        <p className="hint">الزبون يشوف شريط تقدّم طلبه، ويتحدث لحاله لما تغيّرين الحالة من صفحة الطلبات: قيد التحضير ثم جاهز.</p>
+        <div className="grid-2">
+          <Field label="وقت التحضير المتوقع" name="prepTime" value={s.prepTime} hint="مثال: 10-15 دقيقة. وقت الزحمة غيّريه لـ 20-25 دقيقة" />
+          <Field label="ملاحظة تحت الوقت" name="prepNote" value={s.prepNote} hint="اتركيها فاضية لإخفائها" />
+        </div>
+      </section>
+
+      <section className="panel">
         <h2 className="display">الشريط العلوي والواجهة الرئيسية</h2>
         <Field label="شريط الإعلان (فوق الموقع)" name="announcement" value={s.announcement} hint="اتركه فاضي لإخفائه" />
         <div className="grid-2">

@@ -38,6 +38,9 @@ export type SiteSettings = {
   colorAccent: string;
   /** صور بطاقة الختم من 0 إلى 6 (اختياري — لو فاضية تُستخدم الصور الافتراضية) */
   stampImages: string[];
+  /** وقت التحضير المتوقع اللي يشوفه الزبون بعد الطلب */
+  prepTime: string;
+  prepNote: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -49,6 +52,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   promoTitle: "خصم خاص",
   promoText: "على كل المنيو — لفترة محدودة",
   promoEndsAt: "",
+  prepTime: "10-15 دقيقة",
+  prepNote: "إذا كان فيه زحمة طلبات ممكن يتأخر شوي، وبنحاول نخلصه لك بأسرع وقت 💚",
   openLabel: "مفتوح الآن",
   closedLabel: "مغلق حالياً",
   announcement: "المشروب السابع علينا 💚 اجمع ٦ أختام واحصل على كوبك المجاني",

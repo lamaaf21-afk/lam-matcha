@@ -34,7 +34,7 @@ export const STATUS_LABELS: Record<string, string> = {
   paid: "مدفوع",
   free_confirmed: "كوب مجاني",
   preparing: "قيد التحضير",
-  completed: "مكتمل",
+  completed: "جاهز / مكتمل",
   cancelled: "ملغي",
 };
 

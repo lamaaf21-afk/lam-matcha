@@ -430,3 +430,26 @@ button { font-family: inherit; }
 .rank .row { font-size: 14px; }
 .meter { height: 10px; background: #efe8d2; border-radius: 99px; overflow: hidden; margin-top: 4px; }
 .meter i { display: block; height: 100%; background: var(--matcha); border-radius: 99px; }
+
+/* ---------- شريط تقدّم الطلب ---------- */
+.progress-card { display: grid; gap: 14px; text-align: center; }
+.progress-track { height: 16px; border: var(--line); border-radius: 999px; background: var(--cream); overflow: hidden; }
+.progress-fill {
+  height: 100%; border-radius: 999px; transition: width .8s ease;
+  background: repeating-linear-gradient(-45deg, var(--matcha) 0 12px, var(--matcha-soft) 12px 24px);
+  background-size: 34px 34px; animation: progress-move 1.2s linear infinite;
+}
+.progress-card.is-done .progress-fill { animation: none; background: var(--matcha); }
+@keyframes progress-move { to { background-position: 34px 0; } }
+@media (prefers-reduced-motion: reduce) { .progress-fill { animation: none; } }
+.progress-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 14px; }
+.progress-steps li { display: grid; justify-items: center; gap: 4px; color: #6b6f63; }
+.progress-steps li.is-current, .progress-steps li.is-past { color: var(--ink); font-weight: 700; }
+.progress-steps .dot {
+  width: 28px; height: 28px; border-radius: 50%; border: var(--line); display: grid; place-items: center;
+  background: var(--cream); font-size: 14px;
+}
+.progress-steps li.is-past .dot, .progress-card.is-done .progress-steps li .dot { background: var(--matcha); color: #fff; }
+.progress-steps li.is-current .dot { background: var(--pink-deep); }
+.progress-text { margin: 0; font-size: 17px; line-height: 1.8; }
+.progress-note { display: block; margin-top: 4px; font-size: 14px; }

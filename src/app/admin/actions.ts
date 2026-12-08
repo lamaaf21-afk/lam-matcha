@@ -129,7 +129,7 @@ export async function saveSettingsAction(_: ActionState, fd: FormData): Promise<
     "announcement", "heroEyebrow", "heroTitle", "heroSubtitle", "heroCta", "slogan", "menuTitle",
     "storyTitle", "storyText", "loyaltyTitle", "loyaltyText", "instagram", "tiktok", "whatsapp",
     "colorPrimary", "colorBackground", "colorAccent", "openLabel", "closedLabel",
-    "promoPercent", "promoTitle", "promoText", "promoEndsAt",
+    "promoPercent", "promoTitle", "promoText", "promoEndsAt", "prepTime", "prepNote",
   ] as const;
   for (const k of textKeys) {
     const v = fd.get(k);

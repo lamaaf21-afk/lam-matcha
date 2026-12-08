@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-/** يحدّث لوحة التحكم كل ٣٠ ثانية عشان تظهر الطلبات الجديدة */
+/** يحدّث الصفحة كل فترة (لوحة التحكم: طلبات جديدة، صفحة الطلب: حالة التحضير) */
 export function AutoRefresh({ seconds = 30 }: { seconds?: number }) {
   const router = useRouter();
   useEffect(() => {

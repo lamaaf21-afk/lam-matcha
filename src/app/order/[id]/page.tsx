@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { ClearCart } from "@/components/ClearCart";
+import { OrderProgress } from "@/components/OrderProgress";
 import { Price } from "@/components/Price";
 import { Shell } from "@/components/Shell";
 import { StampButton } from "@/components/StampButton";
@@ -58,8 +60,10 @@ export default async function OrderPage({
               <img className="mascot" src="/brand/mascot-thumbs.png" alt="" />
               <h1 className="display">{order.is_free_cup && order.total_halalas === 0 ? "كوبك المجاني جاي!" : "تم تأكيد طلبك!"}</h1>
               <p style={{ fontSize: 18, margin: 0 }}>
-                رقم الطلب <strong dir="ltr">#{order.order_number}</strong> — بنجهزه لك الحين 💚
+                رقم الطلب <strong dir="ltr">#{order.order_number}</strong>
               </p>
+              <OrderProgress status={order.status} prepTime={settings.prepTime} prepNote={settings.prepNote} />
+              {order.status !== "completed" && <AutoRefresh seconds={20} />}
               <section className="panel">
                 <StampButton
                   orderId={order.id}
