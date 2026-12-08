@@ -234,7 +234,7 @@ export function CheckoutForm({
                   <button type="button" className={`fulfill-opt${mode === "delivery" ? " is-on" : ""}`} aria-pressed={mode === "delivery"} onClick={() => setMode("delivery")}>
                     <span className="ic" aria-hidden>🛵</span>
                     <b>توصيل</b>
-                    <small>داخل {zone.name} بس<br />رسوم {fees.max > fees.min ? "من " : ""}<Price halalas={fees.min} /></small>
+                    <small>داخل {zone.name} بس<br />رسوم {fees.max > fees.min ? <>تبدأ من {fees.min / 100} - <Price halalas={fees.max} /></> : <Price halalas={fees.min} />}</small>
                   </button>
                 )}
               </div>
