@@ -156,7 +156,7 @@ export async function saveSettingsAction(_: ActionState, fd: FormData): Promise<
     if (!m || +m[1] < 16 || +m[1] > 33 || +m[2] < 34 || +m[2] > 56) return { error: "مركز النطاق لازم يكون بالشكل: 26.0844,43.9935" };
     next.deliveryCenter = `${m[1]},${m[2]}`;
     const radius = Number(fd.get("deliveryRadiusKm"));
-    if (!(radius >= 1 && radius <= 100)) return { error: "نصف القطر لازم يكون من 1 إلى 100 كم" };
+    if (!(radius >= 1 && radius <= 40)) return { error: "حجم النطاق لازم يكون من 1 إلى 40 كم" };
     next.deliveryRadiusKm = String(radius);
     const mapUrl = String(fd.get("pickupMapUrl") ?? "").trim().slice(0, 500);
     const note = String(fd.get("pickupNote") ?? "").trim().slice(0, 300);
