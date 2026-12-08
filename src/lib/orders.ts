@@ -55,15 +55,16 @@ export type Order = {
   created_at: string;
 };
 
-export const CONFIRMED_STATUSES = ["paid", "free_confirmed", "preparing", "out_for_delivery", "completed"];
+export const CONFIRMED_STATUSES = ["paid", "free_confirmed", "preparing", "ready", "out_for_delivery", "completed"];
 
 export const STATUS_LABELS: Record<string, string> = {
   pending_payment: "بانتظار الدفع",
   paid: "مدفوع",
   free_confirmed: "كوب مجاني",
   preparing: "قيد التحضير",
+  ready: "جاهز للاستلام 🔔",
   out_for_delivery: "بالطريق 🛵",
-  completed: "جاهز / مكتمل",
+  completed: "مكتمل (تسلّم طلبه)",
   cancelled: "ملغي",
 };
 

@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/format";
 import { CONFIRMED_STATUSES, STATUS_LABELS, type Order } from "@/lib/orders";
 
 const FILTERS: Record<string, { label: string; statuses: string[] }> = {
-  active: { label: "تحتاج تجهيز", statuses: ["paid", "free_confirmed", "preparing", "out_for_delivery"] },
+  active: { label: "تحتاج تجهيز", statuses: ["paid", "free_confirmed", "preparing", "ready", "out_for_delivery"] },
   all: { label: "كل المؤكدة", statuses: CONFIRMED_STATUSES },
   completed: { label: "مكتملة", statuses: ["completed"] },
   pending: { label: "لم تُدفع", statuses: ["pending_payment"] },

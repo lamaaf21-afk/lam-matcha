@@ -30,7 +30,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <form action={updateOrderStatusAction} style={{ display: "flex", gap: 8 }}>
               <input type="hidden" name="id" value={o.id} />
               <select key={o.status} name="status" defaultValue={o.status} className="input" style={{ width: "auto", padding: "8px 12px" }}>
-                {["paid", "free_confirmed", "preparing", ...(o.fulfillment === "delivery" ? ["out_for_delivery"] : []), "completed", "cancelled"].map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
+                {["paid", "free_confirmed", "preparing", ...(o.fulfillment === "delivery" ? ["out_for_delivery"] : ["ready"]), "completed", "cancelled"].map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
               </select>
               <button className="btn btn-light btn-sm">تحديث الحالة</button>
             </form>

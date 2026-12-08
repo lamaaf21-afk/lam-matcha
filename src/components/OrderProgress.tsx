@@ -3,6 +3,7 @@ const DELIVERY_STEPS = ["استلمنا طلبك", "نحضّره الحين", "�
 
 function stepFor(status: string, delivery: boolean) {
   if (status === "completed") return delivery ? 3 : 2;
+  if (status === "ready") return delivery ? 1 : 2;
   if (status === "out_for_delivery") return delivery ? 2 : 1;
   if (status === "preparing") return 1;
   return 0;
@@ -30,7 +31,13 @@ export function OrderProgress({ status, prepTime, prepNote, delivery = false }: 
       </ol>
       {done ? (
         <p className="progress-text">
-          {delivery ? <><strong>وصل طلبك! 🎉</strong> بالعافية.</> : <><strong>طلبك جاهز! 🎉</strong> تقدر تستلمه الحين، بالعافية.</>}
+          {delivery ? (
+            <><strong>وصل طلبك! 🎉</strong> بالعافية.</>
+          ) : status === "completed" ? (
+            <><strong>استلمت طلبك 💚</strong> بالعافية، ننتظرك مرة ثانية.</>
+          ) : (
+            <><strong>طلبك جاهز! 🎉</strong><br />تعال استلمه الحين، ولما توصل اضغط «وصلت» تحت.</>
+          )}
         </p>
       ) : delivery && step === 2 ? (
         <p className="progress-text"><strong>طلبك بالطريق 🛵</strong><br />المندوب في طريقه لك</p>

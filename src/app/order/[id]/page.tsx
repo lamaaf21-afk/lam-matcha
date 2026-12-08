@@ -90,7 +90,7 @@ export default async function OrderPage({
                       {pickup.pickup_note && <span>{pickup.pickup_note}</span>}
                     </section>
                   )}
-                  <ArrivedButton key={order.arrived_at ? "a" : "n"} orderId={order.id} alreadyArrived={Boolean(order.arrived_at)} />
+                  {order.status !== "completed" && <ArrivedButton key={order.arrived_at ? "a" : "n"} orderId={order.id} alreadyArrived={Boolean(order.arrived_at)} />}
                 </>
               )}
               <section className="panel">

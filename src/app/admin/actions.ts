@@ -252,7 +252,7 @@ export async function saveFeesAction(fd: FormData) {
 }
 
 // ---------------- الطلبات والتنبيهات ----------------
-const STATUSES = ["paid", "preparing", "out_for_delivery", "completed", "cancelled", "free_confirmed"] as const;
+const STATUSES = ["paid", "preparing", "ready", "out_for_delivery", "completed", "cancelled", "free_confirmed"] as const;
 
 export async function updateOrderStatusAction(fd: FormData) {
   const { supabase } = await requireAdmin();

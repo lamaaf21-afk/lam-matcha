@@ -332,6 +332,7 @@ button { font-family: inherit; }
 .s-preparing { background: #fff2c2; }
 .s-out_for_delivery { background: #dbeafe; }
 .s-completed { background: #dfe9ff; }
+.s-ready { background: #d9f2c4; }
 .s-cancelled, .s-pending_payment { background: #fde2df; }
 .notif-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; max-height: 520px; overflow: auto; }
 .notif-list li { display: flex; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #fff; border: 1px solid #e4dcc4; }

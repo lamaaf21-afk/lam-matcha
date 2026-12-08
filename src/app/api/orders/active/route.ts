@@ -6,7 +6,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 // بعد ما يتسلّم الطلب (مكتمل) أو ينلغي، الشريط يختفي على طول
-const ACTIVE = ["paid", "free_confirmed", "preparing", "out_for_delivery"];
+const ACTIVE = ["paid", "free_confirmed", "preparing", "ready", "out_for_delivery"];
 
 /** آخر طلب شغّال لهذا الجهاز (عن طريق كوكي البطاقة)، عشان العميل يرجع له من أي صفحة */
 export async function GET() {

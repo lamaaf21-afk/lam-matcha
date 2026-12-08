@@ -2,7 +2,7 @@ import "server-only";
 import type { createSessionClient } from "@/lib/supabase/server";
 
 const H3 = 3 * 60 * 60 * 1000;
-export const PAID_STATUSES = ["paid", "preparing", "out_for_delivery", "completed"];
+export const PAID_STATUSES = ["paid", "preparing", "ready", "out_for_delivery", "completed"];
 
 export type DayRow = { day: string; orders: number; applepay: number; card: number; other: number; gross: number; fees: number; net: number; freeCups: number };
 
