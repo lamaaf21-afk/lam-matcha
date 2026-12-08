@@ -4,15 +4,17 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
 
-const DEFAULT_CENTER: [number, number] = [24.7136, 46.6753]; // الرياض
-
 /** خريطة يحرّكها العميل والدبوس ثابت في النص — مكان الدبوس هو موقع التوصيل */
 export function MapPicker({
   value,
   onChange,
+  zone,
+  outside,
 }: {
   value: { lat?: number; lng?: number };
   onChange: (pos: { lat: number; lng: number }) => void;
+  zone: { name: string; lat: number; lng: number; radiusKm: number };
+  outside: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
@@ -25,16 +27,20 @@ export function MapPicker({
     let alive = true;
     import("leaflet").then((L) => {
       if (!alive || !box.current || map.current) return;
-      const start: [number, number] = typeof value.lat === "number" && typeof value.lng === "number" ? [value.lat, value.lng] : DEFAULT_CENTER;
-      const m = L.map(box.current, { zoomControl: true, attributionControl: true }).setView(start, typeof value.lat === "number" ? 16 : 11);
+      const start: [number, number] = typeof value.lat === "number" && typeof value.lng === "number" ? [value.lat, value.lng] : [zone.lat, zone.lng];
+      const m = L.map(box.current, { zoomControl: true, attributionControl: true }).setView(start, typeof value.lat === "number" ? 16 : 12);
+      // حدود منطقة التوصيل
+      L.circle([zone.lat, zone.lng], { radius: zone.radiusKm * 1000, color: "#6f9a2f", weight: 2, fillOpacity: 0.06, interactive: false }).addTo(m);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
       }).addTo(m);
-      m.on("moveend", () => {
+      const emit = () => {
         const c = m.getCenter();
         onChangeRef.current({ lat: Number(c.lat.toFixed(6)), lng: Number(c.lng.toFixed(6)) });
-      });
+      };
+      // نسجّل المكان بس لما العميل نفسه يحرّك الخريطة أو يقرّب
+      m.on("dragend zoomend", emit);
       map.current = m;
     });
     return () => {
@@ -53,6 +59,7 @@ export function MapPicker({
       (pos) => {
         setLocating(false);
         map.current?.setView([pos.coords.latitude, pos.coords.longitude], 17);
+        onChangeRef.current({ lat: Number(pos.coords.latitude.toFixed(6)), lng: Number(pos.coords.longitude.toFixed(6)) });
       },
       () => {
         setLocating(false);
@@ -74,7 +81,8 @@ export function MapPicker({
         </button>
       </div>
       {locErr && <p className="hint" style={{ margin: 0, color: "#8a1c1c" }}>ما قدرنا نحدد موقعك. حرّك الخريطة بنفسك أو الصق رابط الموقع تحت.</p>}
-      {picked && <p className="hint" style={{ margin: 0, color: "var(--matcha)", fontWeight: 700 }}>✓ تم تحديد مكان التوصيل على الخريطة</p>}
+      {picked && outside && <div className="alert" role="alert">هذا المكان برا نطاق التوصيل. التوصيل داخل {zone.name} بس (الدائرة الخضراء)، وتقدر تختار استلام من المنزل.</div>}
+      {picked && !outside && <p className="hint" style={{ margin: 0, color: "var(--matcha)", fontWeight: 700 }}>✓ تم تحديد مكان التوصيل</p>}
     </div>
   );
 }

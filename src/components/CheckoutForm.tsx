@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "./CartContext";
 import { MapPicker } from "./MapPicker";
+import { insideZone } from "@/lib/geo";
 import { Price } from "./Price";
 
 import { resolveSelection, type OptionGroup } from "@/lib/options";
@@ -51,6 +52,7 @@ export function CheckoutForm({
   pickupEnabled,
   deliveryEnabled,
   deliveryFee,
+  zone,
 }: {
   catalog: CatalogItem[];
   demo: boolean;
@@ -62,6 +64,7 @@ export function CheckoutForm({
   pickupEnabled: boolean;
   deliveryEnabled: boolean;
   deliveryFee: number;
+  zone: { name: string; lat: number; lng: number; radiusKm: number };
 }) {
   const router = useRouter();
   const { lines, setQty } = useCart();
@@ -93,6 +96,8 @@ export function CheckoutForm({
   const freeLine = useFree ? drinks.find((d) => d.key === freeId) ?? drinks[0] : undefined;
   const discount = freeLine ? freeLine.price : 0;
   const fee = mode === "delivery" ? deliveryFee : 0;
+  const pinned = typeof addr.lat === "number";
+  const outsideZone = pinned && !insideZone(addr, zone);
   const total = subtotal - discount + fee;
 
   // نتذكر آخر عنوان توصيل في جوال العميل نفسه
@@ -154,6 +159,11 @@ export function CheckoutForm({
     if (!mode) {
       setError("اختر طريقة الاستلام: استلام من المنزل أو توصيل");
       document.getElementById("fulfillment")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (mode === "delivery" && (!pinned || outsideZone)) {
+      setError(!pinned ? "حدد مكان الدبوس على الخريطة عند الباب" : `التوصيل داخل ${zone.name} بس. تقدر تختار استلام من المنزل.`);
+      document.querySelector(".map-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     if (mode === "delivery") {
@@ -225,21 +235,21 @@ export function CheckoutForm({
                   <button type="button" className={`fulfill-opt${mode === "delivery" ? " is-on" : ""}`} aria-pressed={mode === "delivery"} onClick={() => setMode("delivery")}>
                     <span className="ic" aria-hidden>🛵</span>
                     <b>توصيل</b>
-                    <small>يوصلك على عنوانك<br />رسوم <Price halalas={deliveryFee} /></small>
+                    <small>داخل {zone.name} بس<br />رسوم <Price halalas={deliveryFee} /></small>
                   </button>
                 )}
               </div>
               {mode === "pickup" && <p className="hint" style={{ margin: "8px 0 0" }}>موقع الاستلام يطلع لك بعد الدفع 📍</p>}
               {mode === "delivery" && (
                 <div className="fulfill-address">
-                  <MapPicker value={addr} onChange={(p) => setAddr((a) => ({ ...a, ...p }))} />
+                  <MapPicker value={addr} onChange={(p) => setAddr((a) => ({ ...a, ...p }))} zone={zone} outside={outsideZone} />
                   <div className="field">
-                    <label htmlFor="mapLink">أو الصق رابط الموقع (قوقل ماب أو واتساب)</label>
+                    <label htmlFor="mapLink">رابط الموقع من قوقل ماب أو واتساب (اختياري)</label>
                     <input id="mapLink" maxLength={300} dir="ltr" inputMode="url" value={addr.mapLink} onChange={(e) => setField("mapLink", e.target.value.trim())} placeholder="https://maps.app.goo.gl/..." />
                   </div>
                   <div className="field">
                     <label htmlFor="district">الحي *</label>
-                    <input id="district" required minLength={2} maxLength={60} value={addr.district} onChange={(e) => setField("district", e.target.value)} placeholder="مثال: حي النرجس" />
+                    <input id="district" required minLength={2} maxLength={60} value={addr.district} onChange={(e) => setField("district", e.target.value)} placeholder="مثال: حي الخالدية" />
                   </div>
                   <div className="field">
                     <label htmlFor="street">الشارع أو وصف المكان *</label>

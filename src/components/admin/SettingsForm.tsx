@@ -56,6 +56,13 @@ export function SettingsForm({ settings: s, stampPreviews, pickup }: { settings:
           <label htmlFor="deliveryFee">رسوم التوصيل (ريال)</label>
           <input id="deliveryFee" name="deliveryFee" type="number" min={0} max={200} step="0.5" defaultValue={s.deliveryFee} dir="ltr" />
         </div>
+        <h3 style={{ margin: "16px 0 4px" }}>نطاق التوصيل</h3>
+        <p className="hint" style={{ marginTop: 0 }}>العميل يشوف دائرة النطاق على الخريطة، وما يقدر يطلب توصيل لمكان براها.</p>
+        <div className="grid-3">
+          <Field label="اسم المنطقة" name="deliveryAreaName" value={s.deliveryAreaName} />
+          <Field label="مركز النطاق (خط العرض,خط الطول)" name="deliveryCenter" value={s.deliveryCenter} dir="ltr" hint="الافتراضي: وسط عنيزة" />
+          <div className="field"><label htmlFor="deliveryRadiusKm">نصف القطر (كم)</label><input id="deliveryRadiusKm" name="deliveryRadiusKm" type="number" min={1} max={100} step="0.5" defaultValue={s.deliveryRadiusKm} dir="ltr" /></div>
+        </div>
         <h3 style={{ margin: "16px 0 4px" }}>موقع البيت للاستلام 🔒</h3>
         <p className="hint" style={{ marginTop: 0 }}>ما يظهر لأحد في الموقع. يظهر بس للعميل اللي دفع واختار استلام، في صفحة طلبه.</p>
         {!pickup.ready && <div className="alert" style={{ marginBottom: 12 }}>شغّلي ملف SQL التوصيل (004) في Supabase أول عشان ينحفظ الموقع.</div>}

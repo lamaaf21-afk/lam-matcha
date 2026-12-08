@@ -46,6 +46,10 @@ export type SiteSettings = {
   deliveryEnabled: boolean;
   /** رسوم التوصيل بالريال */
   deliveryFee: string;
+  /** نطاق التوصيل: اسم المنطقة + مركزها "lat,lng" + نصف القطر بالكيلو */
+  deliveryAreaName: string;
+  deliveryCenter: string;
+  deliveryRadiusKm: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -61,6 +65,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   pickupEnabled: true,
   deliveryEnabled: true,
   deliveryFee: "15",
+  deliveryAreaName: "عنيزة",
+  deliveryCenter: "26.0844,43.9935",
+  deliveryRadiusKm: "12",
   prepNote: "إذا كان فيه زحمة طلبات ممكن يتأخر شوي، وبنحاول نخلصه لك بأسرع وقت 💚",
   openLabel: "مفتوح الآن",
   closedLabel: "مغلق حالياً",
@@ -139,4 +146,18 @@ export function stampImageFor(settings: SiteSettings, count: number): string {
 export function deliveryFeeHalalas(s: SiteSettings) {
   const n = Number(s.deliveryFee);
   return Number.isFinite(n) && n >= 0 && n <= 200 ? Math.round(n * 100) : 1500;
+}
+
+export type DeliveryZone = { name: string; lat: number; lng: number; radiusKm: number };
+
+export function deliveryZone(s: SiteSettings): DeliveryZone {
+  const [lat, lng] = s.deliveryCenter.split(",").map((x) => Number(x.trim()));
+  const r = Number(s.deliveryRadiusKm);
+  const ok = Number.isFinite(lat) && Number.isFinite(lng) && lat > 16 && lat < 33 && lng > 34 && lng < 56;
+  return {
+    name: s.deliveryAreaName || "منطقة التوصيل",
+    lat: ok ? lat : 26.0844,
+    lng: ok ? lng : 43.9935,
+    radiusKm: Number.isFinite(r) && r > 0 && r <= 100 ? r : 12,
+  };
 }

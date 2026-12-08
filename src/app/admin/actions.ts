@@ -149,6 +149,15 @@ export async function saveSettingsAction(_: ActionState, fd: FormData): Promise<
     const fee = Number(fd.get("deliveryFee"));
     if (!(Number.isFinite(fee) && fee >= 0 && fee <= 200)) return { error: "رسوم التوصيل لازم تكون رقم من 0 إلى 200" };
     next.deliveryFee = String(fee);
+    const area = String(fd.get("deliveryAreaName") ?? "").trim().slice(0, 40);
+    if (area) next.deliveryAreaName = area;
+    const center = String(fd.get("deliveryCenter") ?? "").replace(/\s/g, "");
+    const m = center.match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
+    if (!m || +m[1] < 16 || +m[1] > 33 || +m[2] < 34 || +m[2] > 56) return { error: "مركز النطاق لازم يكون بالشكل: 26.0844,43.9935" };
+    next.deliveryCenter = `${m[1]},${m[2]}`;
+    const radius = Number(fd.get("deliveryRadiusKm"));
+    if (!(radius >= 1 && radius <= 100)) return { error: "نصف القطر لازم يكون من 1 إلى 100 كم" };
+    next.deliveryRadiusKm = String(radius);
     const mapUrl = String(fd.get("pickupMapUrl") ?? "").trim().slice(0, 500);
     const note = String(fd.get("pickupNote") ?? "").trim().slice(0, 300);
     if (mapUrl && !/^https:\/\/[^\s]+$/.test(mapUrl)) return { error: "رابط الموقع لازم يبدأ بـ https://" };
