@@ -5,7 +5,8 @@ import { createServiceClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-const ACTIVE = ["paid", "free_confirmed", "preparing", "out_for_delivery", "completed"];
+// بعد ما يتسلّم الطلب (مكتمل) أو ينلغي، الشريط يختفي على طول
+const ACTIVE = ["paid", "free_confirmed", "preparing", "out_for_delivery"];
 
 /** آخر طلب شغّال لهذا الجهاز (عن طريق كوكي البطاقة)، عشان العميل يرجع له من أي صفحة */
 export async function GET() {
@@ -23,8 +24,7 @@ export async function GET() {
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  // المكتمل يختفي بعد ساعتين
-  if (!data || (data.status === "completed" && Date.now() - Date.parse(data.created_at) > 2 * 60 * 60 * 1000)) return none;
+  if (!data) return none;
   return NextResponse.json(
     { order: { id: data.id, number: data.order_number, status: data.status, delivery: data.fulfillment === "delivery" } },
     { headers: { "Cache-Control": "no-store" } },
