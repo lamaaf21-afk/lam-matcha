@@ -2,7 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
-import type { Circle, Map as LeafletMap } from "leaflet";
+import type { Circle, Map as LeafletMap, Marker } from "leaflet";
 import { TIER_COLORS } from "../MapPicker";
 
 type Tier = { radius: number; fee: string };
@@ -38,6 +38,7 @@ export function ZoneEditor({
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
   const circles = useRef<Circle[]>([]);
+  const handle = useRef<Marker | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -60,14 +61,22 @@ export function ZoneEditor({
         }).addTo(m);
       }
       m.fitBounds(made[made.length - 1].getBounds(), { padding: [20, 20] });
-      m.on("move", () => {
-        const c = m.getCenter();
+      // الدوائر ثابتة. تتحرك بس لما تسحبين علامة الوسط
+      const h = L.marker([pos.lat, pos.lng], {
+        draggable: true,
+        autoPan: true,
+        icon: L.divIcon({ className: "zone-handle", html: "<span>✚</span>", iconSize: [44, 44], iconAnchor: [22, 22] }),
+        title: "اسحبيني عشان تحركين الدوائر",
+      }).addTo(m);
+      h.on("drag", () => {
+        const c = h.getLatLng();
         made.forEach((ci) => ci.setLatLng(c));
       });
-      m.on("moveend", () => {
-        const c = m.getCenter();
+      h.on("dragend", () => {
+        const c = h.getLatLng();
         setPos({ lat: Number(c.lat.toFixed(5)), lng: Number(c.lng.toFixed(5)) });
       });
+      handle.current = h;
       map.current = m;
       circles.current = made;
     });
@@ -102,11 +111,10 @@ export function ZoneEditor({
   return (
     <div className="zone-editor">
       <p className="hint" style={{ margin: 0 }}>
-        حرّكي الخريطة عشان تحركين وسط الدوائر. كل دائرة لها حجم ورسوم: العميل يدفع رسوم أصغر دائرة يطيح فيها الدبوس، وبرا الدائرة البرتقالية ما فيه توصيل.
+        الخريطة تتحرك وتكبر عادي والدوائر ثابتة. تبين تنقلين الدوائر؟ اسحبي علامة ✚ اللي بالوسط. كل دائرة لها حجم ورسوم: العميل يدفع رسوم أصغر دائرة يطيح فيها الدبوس، وبرا الدائرة البرتقالية ما فيه توصيل.
       </p>
       <div className="map-wrap" style={{ height: 320 }}>
         <div ref={box} className="map-box" />
-        <span className="map-pin" aria-hidden style={{ fontSize: 26, transform: "translate(-50%, -50%)" }}>✚</span>
       </div>
       {tiers.map((t, i) => (
         <div key={i} className="zone-tier" style={{ borderInlineStartColor: TIER_COLORS[i] }}>
@@ -123,6 +131,7 @@ export function ZoneEditor({
           <input type="hidden" name={TIER_INFO[i].radiusName} value={t.radius} />
         </div>
       ))}
+      <p className="hint" style={{ margin: 0 }}>🔒 هالدوائر تشوفينها انتِ بس. العميل يشوف حد التوصيل (الدائرة البعيدة) بدون الدوائر اللي داخلها، ويطلع له سعر مكانه لما يحط الدبوس.</p>
       <p className="hint" style={{ margin: 0 }}>تبين سعر واحد للكل؟ حطي نفس الرسوم في الثلاث.</p>
       <input type="hidden" name="deliveryCenter" value={`${pos.lat},${pos.lng}`} />
     </div>

@@ -33,11 +33,8 @@ export function MapPicker({
       const start: [number, number] = typeof value.lat === "number" && typeof value.lng === "number" ? [value.lat, value.lng] : [zone.lat, zone.lng];
       const m = L.map(box.current, { zoomControl: true, attributionControl: true }).setView(start, typeof value.lat === "number" ? 16 : 12);
       // حدود منطقة التوصيل
-      // من الأكبر للأصغر عشان الصغيرة تكون فوق
-      [...zone.tiers].reverse().forEach((t, i, arr) => {
-        const color = TIER_COLORS[arr.length - 1 - i] ?? "#6f9a2f";
-        L.circle([zone.lat, zone.lng], { radius: t.radiusKm * 1000, color, weight: 2, fillOpacity: 0.06, interactive: false }).addTo(m);
-      });
+      // العميل يشوف حد التوصيل بس (الدوائر والأسعار الداخلية تظهر لك في لوحة التحكم فقط)
+      L.circle([zone.lat, zone.lng], { radius: zone.radiusKm * 1000, color: "#6f9a2f", weight: 2, fillOpacity: 0.06, interactive: false }).addTo(m);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
@@ -88,7 +85,7 @@ export function MapPicker({
         </button>
       </div>
       {locErr && <p className="hint" style={{ margin: 0, color: "#8a1c1c" }}>ما قدرنا نحدد موقعك. حرّك الخريطة بنفسك أو الصق رابط الموقع تحت.</p>}
-      {picked && outside && <div className="alert" role="alert">هذا المكان برا نطاق التوصيل. التوصيل داخل {zone.name} بس (داخل الدوائر)، وتقدر تختار استلام من المنزل.</div>}
+      {picked && outside && <div className="alert" role="alert">هذا المكان برا نطاق التوصيل. التوصيل داخل {zone.name} بس (داخل الدائرة الخضراء)، وتقدر تختار استلام من المنزل.</div>}
       {picked && !outside && <p className="hint" style={{ margin: 0, color: "var(--matcha)", fontWeight: 700 }}>✓ تم تحديد مكان التوصيل</p>}
     </div>
   );

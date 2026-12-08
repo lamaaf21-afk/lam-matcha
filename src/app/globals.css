@@ -508,3 +508,18 @@ button { font-family: inherit; }
   border-radius: 12px;
   background: #fff;
 }
+
+.zone-handle span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #1f3d1a;
+  color: #1f3d1a;
+  font-size: 22px;
+  font-weight: 900;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  cursor: grab;
+}
