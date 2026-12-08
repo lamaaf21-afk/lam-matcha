@@ -202,3 +202,17 @@ export async function markNotificationsReadAction() {
   await supabase.from("notifications").update({ read: true }).eq("read", false);
   revalidatePath("/admin");
 }
+
+// ---------------- التقييمات ----------------
+export async function moderateReviewAction(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = z.string().uuid().safeParse(fd.get("id"));
+  const op = z.enum(["publish", "hide", "show_name", "hide_name", "delete"]).safeParse(fd.get("op"));
+  if (!id.success || !op.success) return;
+  const q = supabase.from("reviews");
+  if (op.data === "delete") await q.delete().eq("id", id.data);
+  else if (op.data === "publish") await q.update({ status: "published" }).eq("id", id.data);
+  else if (op.data === "hide") await q.update({ status: "hidden" }).eq("id", id.data);
+  else await q.update({ show_name: op.data === "show_name" }).eq("id", id.data);
+  revalidatePath("/", "layout");
+}

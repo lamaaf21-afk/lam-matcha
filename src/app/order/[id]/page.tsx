@@ -5,6 +5,7 @@ import { ClearCart } from "@/components/ClearCart";
 import { Price } from "@/components/Price";
 import { Shell } from "@/components/Shell";
 import { StampButton } from "@/components/StampButton";
+import { ReviewForm } from "@/components/ReviewForm";
 import { getCurrentCard } from "@/lib/card";
 import { isSupabaseConfigured } from "@/lib/env";
 import { CONFIRMED_STATUSES, confirmPaymentForOrder, type Order } from "@/lib/orders";
@@ -45,6 +46,7 @@ export default async function OrderPage({
   const settings = await getSettings();
   const confirmed = CONFIRMED_STATUSES.includes(order.status);
   const freshCard = (await getCurrentCard()) ?? card;
+  const { data: existingReview } = await db.from("reviews").select("id").eq("order_id", order.id).maybeSingle();
 
   return (
     <Shell settings={settings}>
@@ -66,6 +68,9 @@ export default async function OrderPage({
                   eligible={!order.is_free_cup}
                   images={Array.from({ length: 7 }, (_, i) => stampImageFor(settings, i))}
                 />
+              </section>
+              <section className="panel">
+                <ReviewForm orderId={order.id} done={Boolean(existingReview)} />
               </section>
             </>
           ) : order.status === "cancelled" ? (

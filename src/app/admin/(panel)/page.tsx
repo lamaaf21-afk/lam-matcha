@@ -7,7 +7,7 @@ import { CONFIRMED_STATUSES, STATUS_LABELS, type Order } from "@/lib/orders";
 import { getSettings } from "@/lib/settings";
 import { markNotificationsReadAction, toggleStoreAction } from "../actions";
 
-const ICONS: Record<string, string> = { new_order: "🧾", free_cup_order: "🎁", free_cup_earned: "🎉", stamp_added: "💚" };
+const ICONS: Record<string, string> = { new_order: "🧾", free_cup_order: "🎁", free_cup_earned: "🎉", stamp_added: "💚", new_review: "⭐" };
 
 export default async function Dashboard() {
   const { supabase } = await requireAdmin();

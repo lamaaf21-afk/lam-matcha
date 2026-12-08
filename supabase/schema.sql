@@ -95,7 +95,7 @@ create index if not exists orders_status_idx on public.orders (status);
 -- ---------- تنبيهات صاحبة المتجر ----------
 create table if not exists public.notifications (
   id uuid primary key default gen_random_uuid(),
-  type text not null check (type in ('new_order','free_cup_order','free_cup_earned','stamp_added')),
+  type text not null,
   title text not null,
   body text,
   order_id uuid references public.orders(id) on delete cascade,
@@ -104,6 +104,23 @@ create table if not exists public.notifications (
   created_at timestamptz not null default now()
 );
 create index if not exists notifications_created_idx on public.notifications (created_at desc);
+alter table public.notifications drop constraint if exists notifications_type_check;
+alter table public.notifications add constraint notifications_type_check
+  check (type in ('new_order','free_cup_order','free_cup_earned','stamp_added','new_review'));
+
+-- ---------- التقييمات (مخفية لين صاحبة المتجر تنشرها) ----------
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null unique references public.orders(id) on delete cascade,
+  card_id uuid references public.loyalty_cards(id) on delete set null,
+  customer_name text not null,
+  show_name boolean not null default false,
+  rating int not null check (rating between 1 and 5),
+  comment text check (char_length(comment) <= 500),
+  status text not null default 'pending' check (status in ('pending','published','hidden')),
+  created_at timestamptz not null default now()
+);
+create index if not exists reviews_status_idx on public.reviews (status, created_at desc);
 
 -- ---------- محدد المحاولات (حماية من الإغراق) ----------
 create table if not exists public.rate_limits (
@@ -122,6 +139,7 @@ alter table public.loyalty_cards   enable row level security;
 alter table public.orders          enable row level security;
 alter table public.notifications   enable row level security;
 alter table public.rate_limits     enable row level security;
+alter table public.reviews         enable row level security;
 
 drop policy if exists "admins read self" on public.admins;
 create policy "admins read self" on public.admins for select to authenticated using (user_id = auth.uid());
@@ -153,6 +171,16 @@ drop policy if exists "notifications admin read" on public.notifications;
 create policy "notifications admin read" on public.notifications for select to authenticated using (public.is_admin());
 drop policy if exists "notifications admin update" on public.notifications;
 create policy "notifications admin update" on public.notifications for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "reviews admin read" on public.reviews;
+create policy "reviews admin read" on public.reviews for select to authenticated using (public.is_admin());
+drop policy if exists "reviews admin update" on public.reviews;
+create policy "reviews admin update" on public.reviews for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "reviews admin delete" on public.reviews;
+create policy "reviews admin delete" on public.reviews for delete to authenticated using (public.is_admin());
+-- الزوار ما يقرون جدول التقييمات مباشرة: الخادم يعرض المنشور فقط ويخفي الاسم إذا العميل اختار «زائر»
+revoke update on public.reviews from authenticated;
+grant update (status, show_name) on public.reviews to authenticated;
+
 -- rate_limits: بدون أي سياسة = لا أحد يوصل له إلا الخادم (service role)
 
 -- المشرف يقدر يغيّر حالة الطلب فقط، مو المبالغ أو بيانات الدفع

@@ -3,6 +3,7 @@ import { Burst } from "@/components/Burst";
 import { ProductCard } from "@/components/ProductCard";
 import { Shell } from "@/components/Shell";
 import { getActiveProducts } from "@/lib/products";
+import { getPublishedReviews } from "@/lib/reviews";
 import { activePromoPercent, getSettings, stampImageFor } from "@/lib/settings";
 
 export const revalidate = 60;
@@ -12,7 +13,7 @@ function safeUrl(u: string) {
 }
 
 export default async function Home() {
-  const [settings, products] = await Promise.all([getSettings(), getActiveProducts()]);
+  const [settings, products, reviews] = await Promise.all([getSettings(), getActiveProducts(), getPublishedReviews()]);
   const promo = activePromoPercent(settings);
   const marquee = [...settings.marquee, ...settings.marquee];
   const [titleFirst, ...titleRest] = settings.heroTitle.split("\n");
@@ -113,6 +114,22 @@ export default async function Home() {
               <img src={stampImageFor(settings, 3)} alt="بطاقة الولاء — ٣ أختام من ٦" />
             </div>
           </section>
+
+          {reviews.length > 0 && (
+            <section className="section reviews-section" id="reviews">
+              <div className="section-kicker latin">REVIEWS</div>
+              <h2 className="section-title display" style={{ marginBottom: 24 }}>وش قالوا عنا</h2>
+              <div className="reviews-grid">
+                {reviews.map((r) => (
+                  <article key={r.id} className="review-card">
+                    <div className="rv-stars" aria-label={`${r.rating} من 5`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</div>
+                    {r.comment && <p>«{r.comment}»</p>}
+                    <footer><b>{r.name}</b></footer>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="section story" id="story">
             <div className="story-art">

@@ -8,7 +8,10 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user } = await requireAdmin();
-  const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("read", false);
+  const [{ count }, { count: pendingReviews }] = await Promise.all([
+    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("read", false),
+    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending"),
+  ]);
   return (
     <div className="admin">
       <aside className="admin-nav">
@@ -16,6 +19,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <nav>
           <Link href="/admin">الرئيسية {count ? <span className="cart-count">{count}</span> : null}</Link>
           <Link href="/admin/orders">الطلبات</Link>
+          <Link href="/admin/sales">المبيعات والتحليلات</Link>
+          <Link href="/admin/reviews">التقييمات {pendingReviews ? <span className="cart-count">{pendingReviews}</span> : null}</Link>
           <Link href="/admin/products">المنتجات</Link>
           <Link href="/admin/settings">الواجهة والنصوص</Link>
           <Link href="/admin/loyalty">بطاقات الولاء</Link>
