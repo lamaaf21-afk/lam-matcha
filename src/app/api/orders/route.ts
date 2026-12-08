@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentCard, getOrCreateCard } from "@/lib/card";
 import { isPaymentConfigured, isSupabaseConfigured } from "@/lib/env";
 import { isSameOrigin, jsonError } from "@/lib/http";
-import { notifyOwner } from "@/lib/notify";
+import { notifyOwner, orderLines } from "@/lib/notify";
 import type { OrderItem } from "@/lib/orders";
 import { rateLimit } from "@/lib/ratelimit";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -95,7 +95,7 @@ export async function POST(req: Request) {
   if (total === 0) {
     const { data: ok } = await db.rpc("confirm_free_order", { p_order: order.id });
     if (ok !== true) return jsonError("ما قدرنا نأكد الكوب المجاني.", 409);
-    await notifyOwner(`طلب كوب مجاني #${order.order_number}`, `${name} — ${phone} يطلب كوبه المجاني`, `${SITE_URL}/admin/orders/${order.id}`);
+    await notifyOwner(`طلب كوب مجاني #${order.order_number}`, `${orderLines(orderItems, notes)}\n${name} — ${phone} يطلب كوبه المجاني`, `${SITE_URL}/admin/orders/${order.id}`);
     return NextResponse.json({ orderId: order.id, requiresPayment: false }, { headers: { "Cache-Control": "no-store" } });
   }
 

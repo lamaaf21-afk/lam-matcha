@@ -1,6 +1,6 @@
 import "server-only";
 import { fetchPayment } from "@/lib/moyasar";
-import { notifyOwner } from "@/lib/notify";
+import { notifyOwner, orderLines } from "@/lib/notify";
 import { SITE_URL } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase/server";
 
@@ -61,11 +61,11 @@ export async function confirmPaymentForOrder(orderId: string, paymentId: string)
     return false;
   }
   if (ok === true) {
-    const { data: order } = await db.from("orders").select("order_number,customer_name,phone,total_halalas,is_free_cup").eq("id", orderId).single();
+    const { data: order } = await db.from("orders").select("order_number,customer_name,phone,total_halalas,is_free_cup,items,notes").eq("id", orderId).single();
     if (order) {
       await notifyOwner(
         `${order.is_free_cup ? "طلب كوب مجاني" : "طلب جديد مدفوع"} #${order.order_number}`,
-        `${order.customer_name} — ${order.phone} — ${(order.total_halalas / 100).toFixed(2)} ر.س`,
+        `${orderLines(order.items, order.notes)}\n${order.customer_name} — ${order.phone} — ${(order.total_halalas / 100).toFixed(2)} ر.س`,
         `${SITE_URL}/admin/orders/${orderId}`,
       );
     }

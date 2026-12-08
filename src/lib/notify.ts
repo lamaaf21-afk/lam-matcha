@@ -28,3 +28,16 @@ export async function notifyOwner(title: string, body: string, link?: string) {
   const results = await Promise.allSettled(jobs);
   results.forEach((r) => r.status === "rejected" && console.error("notify failed", r.reason));
 }
+
+type NotifyItem = { name: string; qty: number; options?: { group: string; choice: string }[] };
+
+/** سطور الطلب للتنبيه: "2× كلاسيك ماتشا (الحليب: فانيليا)" */
+export function orderLines(items: unknown, notes?: string | null): string {
+  const list = Array.isArray(items) ? (items as NotifyItem[]) : [];
+  const lines = list.map((i) => {
+    const opts = (i.options ?? []).map((o) => `${o.group}: ${o.choice}`).join("، ");
+    return `${i.qty}× ${i.name}${opts ? ` (${opts})` : ""}`;
+  });
+  if (notes) lines.push(`ملاحظة: ${notes}`);
+  return lines.join("\n");
+}
